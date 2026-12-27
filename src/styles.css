@@ -153,3 +153,25 @@
 .admin-refresh-button:disabled{opacity:.5;cursor:not-allowed}
 
 .admin-console-fixed-org{display:grid;grid-template-columns:18px auto 1fr;align-items:center;gap:8px;padding:13px 14px;border:1px solid #dfe6ee;border-radius:8px;background:#f8fbff;color:#53677e;font-size:12px}.admin-console-fixed-org strong{justify-self:end;color:#213d5c;font-size:13px}.admin-console-fixed-org small{grid-column:2/4;color:#8492a3;font-size:10px}
+
+/* Super Admin staff directory: multiple owners and managers */
+.admin-staff-directory{max-width:920px;margin-top:25px;padding:23px;background:#fff;border:1px solid #e5ebf2;border-radius:14px;box-shadow:0 12px 35px #263d5708}
+.admin-staff-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.admin-staff-directory-heading h2{margin:0 0 5px;font-size:17px;color:#203650}
+.admin-staff-directory-heading p{margin:0;color:#8794a5;font-size:11px}
+.admin-staff-directory-heading>span{padding:6px 10px;border-radius:20px;background:#eff4f9;color:#496783;font-size:10px;font-weight:800;white-space:nowrap}
+.admin-staff-groups{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.admin-staff-group{min-width:0;border:1px solid #e8edf3;border-radius:10px;padding:13px}
+.admin-staff-group-title{display:flex;justify-content:space-between;align-items:center;padding-bottom:11px;border-bottom:1px solid #edf1f5;color:#344b64;font-size:12px}
+.admin-staff-group-title span{font-size:10px;color:#71849a;background:#f1f4f8;border-radius:12px;padding:3px 8px}
+.admin-staff-user{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid #f0f3f6;min-width:0}
+.admin-staff-user:last-child{border-bottom:0;padding-bottom:2px}
+.admin-staff-avatar{flex:0 0 29px;width:29px;height:29px;border-radius:9px;display:grid;place-items:center;background:#eaf2fa;color:#2c6294;font-size:11px;font-weight:800}
+.admin-staff-avatar.manager{background:#eef3f0;color:#397253}
+.admin-staff-user>div{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.admin-staff-user>div strong{font-size:11px;color:#354b64;overflow-wrap:anywhere}
+.admin-staff-user>div small{font-size:10px;color:#8996a5;overflow-wrap:anywhere}
+.admin-staff-role{font-size:9px;font-weight:800;color:#2e6598;background:#eef5fb;padding:5px 7px;border-radius:20px;white-space:nowrap}
+.admin-staff-role.manager{color:#397253;background:#eef7f1}
+.admin-staff-empty{margin:13px 0 3px;color:#96a1af;font-size:11px}
+@media(max-width:650px){.admin-staff-groups{grid-template-columns:1fr}.admin-staff-directory{padding:17px}.admin-staff-directory-heading{align-items:flex-start}}
