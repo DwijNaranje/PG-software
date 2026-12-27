@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, KeyRound, ShieldCheck } from "lucide-react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { useAuth } from "../auth/AuthProvider";
 
@@ -13,7 +13,7 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  if (!authLoading && user && role) return <Navigate to={(location.state as { from?: string } | null)?.from || "/"} replace />;
+  if (!authLoading && user && role) return <Navigate to={(location.state as { from?: string } | null)?.from || "/dashboard"} replace />;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,7 +32,7 @@ export function LoginPage() {
     <main className="login-page">
       <section className="login-visual">
         <div className="login-visual-content">
-          <div className="login-brand"><span className="login-brand-mark">G</span><span>Gokul PG</span></div>
+          <Link to="/" className="login-brand"><span className="login-brand-mark">G</span><span>Gokul PG</span></Link>
           <div className="login-message">
             <span className="login-kicker">PROPERTY MANAGEMENT PLATFORM</span>
             <h1>One place to manage every part of your PG.</h1>
@@ -62,6 +62,7 @@ export function LoginPage() {
             <button className="login-submit" type="submit" disabled={submitting || !isSupabaseConfigured}>{submitting ? "Signing in…" : "Sign in securely"}</button>
           </form>
           <div className="login-footnote"><ShieldCheck size={14} /> Access is assigned by your Gokul PG administrator.</div>
+          <Link to="/" className="login-home-link">← Back to home</Link>
         </div>
         <div className="login-copyright">© {new Date().getFullYear()} Gokul PG. All rights reserved.</div>
       </section>
