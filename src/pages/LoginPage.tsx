@@ -4,7 +4,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { useAuth } from "../auth/AuthProvider";
 
-const ADMIN_LOGIN_PATH = "/gpg-platform-control-9f4c2";
+const ADMIN_LOGIN_PATH = "/admin";
 
 export function LoginPage({ adminOnly = false }: { adminOnly?: boolean }) {
   const { user, role, loading: authLoading, accessError } = useAuth();
