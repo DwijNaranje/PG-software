@@ -1,46 +1,41 @@
 import { useCallback, useEffect, useState } from "react";
-import { Building2, MapPin, RefreshCw, CheckCircle2 } from "lucide-react";
+import { Building2, CheckCircle2, RefreshCw } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
 import { supabase } from "../../lib/supabase";
 
-type Property = {
+type Organization = {
   id: string;
   name: string;
-  address: string | null;
-  city: string | null;
-  state: string | null;
-  pincode: string | null;
-  status: "active" | "inactive";
 };
 
 export function PropertiesPage() {
   const { organizationId } = useAuth();
-  const [property, setProperty] = useState<Property | null>(null);
+  const [propertyName, setPropertyName] = useState("Gokul PG");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     if (!supabase || !organizationId) {
-      setProperty(null);
+      setPropertyName("Gokul PG");
+      setError("Your account is not linked to the Gokul PG organization.");
       setLoading(false);
       return;
     }
+
     setLoading(true);
     setError("");
     const { data, error: queryError } = await supabase
-      .from("properties")
-      .select("id,name,address,city,state,pincode,status")
-      .eq("organization_id", organizationId)
-      .eq("status", "active")
-      .order("created_at", { ascending: true })
-      .limit(1)
+      .from("organizations")
+      .select("id,name")
+      .eq("id", organizationId)
       .maybeSingle();
 
     if (queryError) {
       setError(queryError.message);
-      setProperty(null);
+    } else if (data) {
+      setPropertyName((data as Organization).name || "Gokul PG");
     } else {
-      setProperty(data as Property | null);
+      setError("The Gokul PG organization could not be found.");
     }
     setLoading(false);
   }, [organizationId]);
@@ -53,48 +48,25 @@ export function PropertiesPage() {
         <div>
           <div className="eyebrow">GOKUL PG / WORKSPACE</div>
           <h1>Property</h1>
-          <p>Your organization operates from one active property.</p>
+          <p>Your active property.</p>
         </div>
         <button className="secondary-button" onClick={() => void load()} disabled={loading}>
           <RefreshCw size={14} /> {loading ? "Refreshing…" : "Refresh"}
         </button>
       </div>
 
-      <div className="property-summary">
-        <div className="property-summary-icon"><Building2 size={19} /></div>
-        <div>
-          <strong>Gokul PG</strong>
-          <span>Single organization · One active property</span>
-        </div>
-        <span className="property-status active"><CheckCircle2 size={11} /> Active</span>
-      </div>
-
       {error && <div className="module-alert" role="alert">{error}</div>}
 
-      {loading ? (
-        <div className="module-loading">Loading Gokul PG property…</div>
-      ) : property ? (
-        <article className="property-card">
-          <div className="property-card-icon"><Building2 size={20} /></div>
-          <div className="property-card-main">
-            <div className="property-card-title">
-              <h2>{property.name}</h2>
-              <span className="property-status active">Active</span>
-            </div>
-            <p>{[property.address, property.city, property.state, property.pincode].filter(Boolean).join(", ") || "Property address has not been added yet."}</p>
-            <span className="property-card-meta">
-              <MapPin size={12} /> {[property.city, property.state].filter(Boolean).join(", ") || "Location not specified"}
-            </span>
+      <article className="property-card property-card-single">
+        <div className="property-card-icon"><Building2 size={21} /></div>
+        <div className="property-card-main">
+          <div className="property-card-title">
+            <h2>{loading ? "Loading property…" : propertyName}</h2>
           </div>
-        </article>
-      ) : (
-        <div className="module-empty">
-          <div className="module-empty-icon"><Building2 size={25} /></div>
-          <h2>Gokul PG property is not configured</h2>
-          <p>No active property record was found for this organization. Ask your system administrator to configure the single Gokul PG property in the database.</p>
+          <p>Gokul PG workspace</p>
         </div>
-      )}
-      <p className="module-footnote">Property creation, editing, deactivation and additional locations are disabled. Only the system administrator can maintain the single property record.</p>
+        <span className="property-status active"><CheckCircle2 size={11} /> Active</span>
+      </article>
     </section>
   );
 }
