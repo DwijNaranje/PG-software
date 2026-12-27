@@ -213,3 +213,17 @@
 .property-card-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 .module-footnote{font-size:9px;color:#9aa4b1;margin-top:14px}
 @media(max-width:650px){.module-form-grid{grid-template-columns:1fr}.property-card{align-items:flex-start;flex-wrap:wrap}.property-card-actions{width:100%;justify-content:flex-start;padding-left:51px}.property-summary{flex-wrap:wrap}.property-summary .secondary-button{margin-left:auto}.module-form-card{padding:15px}}
+
+
+/* Owner property profile editor */
+.property-card-interactive{width:100%;text-align:left;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.property-card-interactive:hover{border-color:#b8cce0;box-shadow:0 5px 18px #1c3c5b0a}
+.property-edit-hint{display:inline-flex;align-items:center;gap:5px;color:#4f7193;font-size:10px;font-weight:750;margin-left:6px;white-space:nowrap}
+.property-form-wide{grid-column:1/-1}
+.property-management-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 19px;margin-top:15px;background:#fff;border:1px solid #e8edf2;border-radius:11px}
+.property-management-actions>div{display:flex;flex-direction:column;gap:5px}
+.property-management-actions strong{font-size:12px;color:#35475d}
+.property-management-actions span{font-size:10px;color:#8794a4;line-height:1.5}
+.danger-outline-button{display:inline-flex;align-items:center;justify-content:center;border:1px solid #edcaca;background:#fffafa;color:#a34b4b;border-radius:8px;padding:9px 12px;font-size:10px;font-weight:750;white-space:nowrap}
+.danger-outline-button:hover{background:#fff0f0}
+@media(max-width:650px){.property-management-actions{align-items:flex-start;flex-direction:column}.property-form-wide{grid-column:auto}.property-edit-hint{margin-left:0}}
