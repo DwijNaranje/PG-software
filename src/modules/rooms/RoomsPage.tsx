@@ -68,15 +68,15 @@ export function RoomsPage() {
     setFloors(nextFloors);
     setRooms(nextRooms);
     setBeds(nextBeds);
-    if (!roomForm.floor_id && nextFloors.length) setRoomForm(current => ({ ...current, floor_id: nextFloors[0].id }));
-    if (!bedForm.room_id && nextRooms.length) setBedForm(current => ({ ...current, room_id: nextRooms[0].id }));
+    if (nextFloors.length) setRoomForm(current => ({ ...current, floor_id: nextFloors.some(f => f.id === current.floor_id) ? current.floor_id : nextFloors[0].id }));
+    if (nextRooms.length) setBedForm(current => ({ ...current, room_id: nextRooms.some(r => r.id === current.room_id) ? current.room_id : nextRooms[0].id }));
     if (nextBeds.length) {
       const allocationResult = await supabase.from("resident_allocations").select("bed_id,status").eq("organization_id", organizationId).eq("status", "active").in("bed_id", nextBeds.map(b => b.id));
       if (allocationResult.error) setError(allocationResult.error.message);
       else setOccupiedBedIds(new Set(((allocationResult.data || []) as Allocation[]).map(a => a.bed_id)));
     } else setOccupiedBedIds(new Set());
     setLoading(false);
-  }, [organizationId, roomForm.floor_id, bedForm.room_id]);
+  }, [organizationId]);
 
   useEffect(() => { void load(); }, [load]);
 
