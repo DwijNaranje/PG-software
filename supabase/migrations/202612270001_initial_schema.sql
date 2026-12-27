@@ -130,8 +130,7 @@ create table public.residents (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (organization_id,id),
-  foreign key (organization_id,property_id) references public.properties(organization_id,id) on delete restrict,
-  constraint complaints_org_id_id_unique unique (organization_id,id)
+  foreign key (organization_id,property_id) references public.properties(organization_id,id) on delete restrict
 );
 
 create table public.resident_contacts (
