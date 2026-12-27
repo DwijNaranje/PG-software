@@ -6,6 +6,8 @@ import { DashboardPage } from "./modules/dashboard/DashboardPage";
 import { PlaceholderPage } from "./components/common/PlaceholderPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PublicHomePage } from "./pages/PublicHomePage";
+import { AdminConsolePage } from "./pages/AdminConsolePage";
+import { RequireSuperAdmin } from "./components/auth/RequireSuperAdmin";
 
 export default function App() {
   return (
@@ -14,6 +16,9 @@ export default function App() {
         <Route path="/" element={<PublicHomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/admin" element={<LoginPage adminOnly />} />
+        <Route element={<RequireSuperAdmin />}>
+          <Route path="/admin/console" element={<AdminConsolePage />} />
+        </Route>
         <Route element={<RequireAuth />}>
           <Route element={<AppShell />}>
             <Route path="/dashboard" element={<DashboardPage />} />
