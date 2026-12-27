@@ -1,7 +1,16 @@
 -- Organization bootstrap, auth profile synchronization and cross-entity integrity.
 -- The maintenance task composite FK requires an explicit matching unique key.
-alter table public.complaints
-  add constraint if not exists complaints_org_id_id_unique unique (organization_id,id);
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.complaints'::regclass
+      and conname = 'complaints_org_id_id_unique'
+  ) then
+    alter table public.complaints
+      add constraint complaints_org_id_id_unique unique (organization_id,id);
+  end if;
+end $;
 -- Fix composite nullable foreign keys: preserve tenant key and prevent silent orphaning.
 alter table public.whatsapp_messages
   drop constraint if exists whatsapp_messages_organization_id_resident_id_fkey;
