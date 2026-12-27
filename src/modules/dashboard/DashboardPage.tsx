@@ -14,7 +14,7 @@ const metrics = [
 
 export function DashboardPage() {
   const { organizationName } = useAuth();
-  const propertyName = organizationName?.trim() || "Gokul PG";
+  const propertyName = organizationName?.trim() || "Your property";
   return (
     <div className="dashboard-page">
       <div className="welcome-row">
