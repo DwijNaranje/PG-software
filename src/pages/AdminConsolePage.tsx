@@ -77,7 +77,7 @@ export function AdminConsolePage() {
   return (
     <main className="admin-console">
       <header className="admin-console-header">
-        <div className="admin-console-brand"><span className="admin-console-mark">G</span><div><strong>Gokul PG</strong><small>PLATFORM ADMINISTRATION</small></div></div>
+        <div className="admin-console-brand"><span className="admin-console-mark">I</span><div><strong>INTRAHELP</strong><small>PROPERTY MANAGEMENT</small></div></div>
         <div className="admin-console-account"><span>{user?.email}</span><button onClick={() => void signOut()}><LogOut size={16}/> Sign out</button></div>
       </header>
       <section className="admin-console-content">
@@ -124,7 +124,7 @@ export function AdminConsolePage() {
         </section>
         <p className="admin-console-note"><Building2 size={15}/> You can assign any number of different registered users as Owners or Managers. Each individual account can hold one active staff role at a time.</p>
       </section>
-      <footer className="admin-console-footer">© {new Date().getFullYear()} Gokul PG · Restricted platform administrator portal</footer>
+      <footer className="admin-console-footer">© {new Date().getFullYear()} INTRAHELP · Restricted platform administrator portal</footer>
     </main>
   );
 }
