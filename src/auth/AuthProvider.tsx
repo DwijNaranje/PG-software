@@ -11,6 +11,7 @@ type AuthState = {
   organizationName: string | null;
   loading: boolean;
   accessError: string | null;
+  refreshOrganizationName: () => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -49,6 +50,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [organizationName, setOrganizationName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [accessError, setAccessError] = useState<string | null>(null);
+
+  const refreshOrganizationName = async () => {
+    if (!supabase || !organizationId) { setOrganizationName(null); return; }
+    const { data, error } = await supabase.rpc("get_gokul_pg_property", { p_organization_id: organizationId });
+    if (error) throw error;
+    const row = Array.isArray(data) ? data[0] : data;
+    setOrganizationName(row?.name ? String(row.name).trim() : null);
+  };
 
   useEffect(() => {
     if (!supabase) {
@@ -106,6 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     organizationName,
     loading,
     accessError,
+    refreshOrganizationName,
     signOut: async () => {
       if (!supabase) return;
       const { error } = await supabase.auth.signOut();
