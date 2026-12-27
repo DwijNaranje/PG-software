@@ -9,7 +9,7 @@ import { isSupabaseConfigured } from "../../lib/supabase";
 import { useAuth } from "../../auth/AuthProvider";
 
 const navigation = [
-  { label: "Overview", to: "/", icon: LayoutDashboard },
+  { label: "Overview", to: "/dashboard", icon: LayoutDashboard },
   { label: "Properties", to: "/properties", icon: Building2 },
   { label: "Rooms & beds", to: "/rooms", icon: DoorOpen },
   { label: "Residents", to: "/residents", icon: Users },
@@ -32,23 +32,20 @@ export function AppShell() {
           <div className="brand-mark">G</div>
           <div><div className="brand-name">Gokul PG</div><div className="brand-caption">PROPERTY MANAGEMENT</div></div>
         </div>
-
         <div className="workspace-switch" aria-label="Current workspace">
           <div className="workspace-avatar"><Building2 size={17} /></div>
           <div className="workspace-copy"><strong>Gokul PG</strong><span>Current workspace</span></div>
           <ChevronDown size={16} className="muted-icon" />
         </div>
-
         <div className="nav-label">WORKSPACE</div>
         <nav className="side-nav">
           {navigation.map(({ label, to, icon: Icon }) => (
-            <NavLink key={to} to={to} end={to === "/"} onClick={() => setMobileOpen(false)}
+            <NavLink key={to} to={to} end={to === "/dashboard"} onClick={() => setMobileOpen(false)}
               className={({ isActive }) => "nav-item " + (isActive ? "nav-item-active" : "")}>
               <Icon size={18} strokeWidth={1.9} /><span>{label}</span>
             </NavLink>
           ))}
         </nav>
-
         <div className="sidebar-bottom">
           <div className="sidebar-user"><div className="user-avatar">{(user?.email?.[0] || "U").toUpperCase()}</div><div className="sidebar-user-copy"><strong>{user?.email || "Staff account"}</strong><span>{roleLabel}</span></div></div>
           <NavLink to="/settings" className={({ isActive }) => "nav-item " + (isActive ? "nav-item-active" : "")}>
@@ -56,7 +53,6 @@ export function AppShell() {
           </NavLink>
         </div>
       </aside>
-
       <main className="main-panel">
         <header className="topbar">
           <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={20} /></button>
