@@ -7,6 +7,7 @@ import {
 import { useState } from "react";
 import { isSupabaseConfigured } from "../../lib/supabase";
 import { useAuth } from "../../auth/AuthProvider";
+import { useAuth } from "../../auth/AuthProvider";
 
 const navigation = [
   { label: "Overview", to: "/", icon: LayoutDashboard },
@@ -21,6 +22,8 @@ const navigation = [
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, role, signOut } = useAuth();
+  const roleLabel = role === "super_admin" ? "Super Admin" : role === "owner" ? "Owner" : "Manager";
   const { user, role, signOut } = useAuth();
   const roleLabel = role === "super_admin" ? "Super Admin" : role === "owner" ? "Owner" : "Manager";
 
@@ -50,6 +53,7 @@ export function AppShell() {
         </nav>
 
         <div className="sidebar-bottom">
+          <div className="sidebar-user"><div className="user-avatar">{(user?.email?.[0] || "U").toUpperCase()}</div><div className="sidebar-user-copy"><strong>{user?.email || "Staff account"}</strong><span>{roleLabel}</span></div></div>
           <NavLink to="/settings" className={({ isActive }) => "nav-item " + (isActive ? "nav-item-active" : "")}>
             <Settings size={18} /><span>Settings</span>
           </NavLink>
@@ -61,6 +65,8 @@ export function AppShell() {
           <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={20} /></button>
           <div className="breadcrumbs"><span>Gokul PG</span><span className="crumb-slash">/</span><strong>Management</strong></div>
           <div className="topbar-actions">
+            <span className="staff-role-pill">{roleLabel}</span>
+            <button className="sign-out-button" onClick={() => void signOut()} type="button">Sign out</button>
             <div className={"connection-pill " + (isSupabaseConfigured ? "connected" : "not-connected")}>
               <span />{isSupabaseConfigured ? "Supabase configured" : "Supabase setup required"}
             </div>
