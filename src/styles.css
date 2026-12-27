@@ -147,3 +147,7 @@
 .admin-console-note{display:flex;align-items:center;gap:8px;margin-top:18px}
 .admin-console-footer{text-align:center;color:#a0aab7;font-size:10px;padding:28px 15px 35px}
 @media(max-width:600px){.admin-console-header{padding:0 17px}.admin-console-account>span{display:none}.admin-console-content{padding:38px 17px}.admin-console-heading h1{font-size:28px}.admin-console-card{padding:20px 16px}}
+
+.admin-console-card-title{flex-wrap:wrap}
+.admin-refresh-button{margin-left:auto;display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #e0e7ef;border-radius:8px;background:#fff;color:#536b84;font-size:11px;font-weight:700}
+.admin-refresh-button:disabled{opacity:.5;cursor:not-allowed}
