@@ -1,0 +1,71 @@
+import { useState, type FormEvent } from "react";
+import { Eye, EyeOff, KeyRound, ShieldCheck } from "lucide-react";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { supabase, isSupabaseConfigured } from "../lib/supabase";
+import { useAuth } from "../auth/AuthProvider";
+
+export function LoginPage() {
+  const { user, role, loading: authLoading, accessError } = useAuth();
+  const location = useLocation();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  if (!authLoading && user && role) return <Navigate to={(location.state as { from?: string } | null)?.from || "/dashboard"} replace />;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    if (!supabase || !isSupabaseConfigured) {
+      setError("Supabase is not configured. Please add the project URL and publishable key.");
+      return;
+    }
+    setSubmitting(true);
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (signInError) setError(signInError.message === "Invalid login credentials" ? "Incorrect email or password." : signInError.message);
+    setSubmitting(false);
+  }
+
+  return (
+    <main className="login-page">
+      <section className="login-visual">
+        <div className="login-visual-content">
+          <Link to="/" className="login-brand"><span className="login-brand-mark">G</span><span>Gokul PG</span></Link>
+          <div className="login-message">
+            <span className="login-kicker">PROPERTY MANAGEMENT PLATFORM</span>
+            <h1>One place to manage every part of your PG.</h1>
+            <p>Secure access for your operations team, property owners and platform administrators.</p>
+          </div>
+          <div className="login-visual-footer"><ShieldCheck size={16} /> Secure staff access · Powered by Supabase</div>
+        </div>
+        <div className="login-orb login-orb-one" /><div className="login-orb login-orb-two" />
+      </section>
+      <section className="login-panel-wrap">
+        <div className="login-card">
+          <div className="login-card-icon"><KeyRound size={21} /></div>
+          <span className="eyebrow">WELCOME BACK</span>
+          <h2>Sign in to your account</h2>
+          <p className="login-intro">Use the email and password created for you by your administrator.</p>
+          {!isSupabaseConfigured && <div className="login-alert">Supabase is not configured. Add the required environment variables before signing in.</div>}
+          {accessError && user && <div className="login-alert">{accessError}</div>}
+          {error && <div className="login-alert" role="alert">{error}</div>}
+          <form className="login-form" onSubmit={handleSubmit}>
+            <label htmlFor="login-email">Email address</label>
+            <input id="login-email" type="email" autoComplete="username" placeholder="you@company.com" value={email} onChange={e => setEmail(e.target.value)} required />
+            <div className="login-password-label"><label htmlFor="login-password">Password</label></div>
+            <div className="password-field">
+              <input id="login-password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)} required />
+              <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(v => !v)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+            </div>
+            <button className="login-submit" type="submit" disabled={submitting || !isSupabaseConfigured}>{submitting ? "Signing in…" : "Sign in securely"}</button>
+          </form>
+          <div className="login-footnote"><ShieldCheck size={14} /> Access is assigned by your Gokul PG administrator.</div>
+          <Link to="/" className="login-home-link">← Back to home</Link>
+        </div>
+        <div className="login-copyright">© {new Date().getFullYear()} Gokul PG. All rights reserved.</div>
+      </section>
+    </main>
+  );
+}
