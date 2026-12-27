@@ -16,6 +16,7 @@ jobs:
   deploy-admin-provision-staff:
     runs-on: ubuntu-latest
     steps:
+      # Deploy the admin role assignment endpoint used by /admin/console.
       - name: Checkout
         uses: actions/checkout@v4
 
