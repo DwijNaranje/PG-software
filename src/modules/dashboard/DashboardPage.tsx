@@ -5,7 +5,7 @@ import {
 import { Link } from "react-router-dom";
 
 const metrics = [
-  { label: "Properties", value: "—", note: "No property records yet", icon: Building2, tone: "blue" },
+  { label: "Active property", value: "1", note: "Gokul PG workspace", icon: BedDouble, tone: "blue" },
   { label: "Occupied beds", value: "—", note: "Calculated from active allocations", icon: BedDouble, tone: "violet" },
   { label: "Active residents", value: "—", note: "Registered resident records", icon: Users, tone: "green" },
   { label: "Rent collected", value: "—", note: "Confirmed manual payments", icon: Wallet, tone: "amber" }
@@ -20,16 +20,16 @@ export function DashboardPage() {
           <h1>Welcome to Gokul PG</h1>
           <p>Your properties, residents and rent management in one place.</p>
         </div>
-        <Link className="primary-button" to="/residents"><Plus size={17} /> Add resident</Link>
+        <Link className="primary-button" to="/residents"><Users size={17} /> Residents</Link>
       </div>
 
       <div className="setup-banner">
         <div className="setup-symbol"><CircleAlert size={19} /></div>
         <div className="setup-text">
           <strong>Your workspace is empty</strong>
-          <span>Start by adding a property. Room, bed, resident and rent information will appear here after you enter your own records.</span>
+          <span>Your Gokul PG property is configured. Continue by setting up rooms, beds and resident records.</span>
         </div>
-        <Link to="/properties" className="setup-link">Add property <ArrowUpRight size={15} /></Link>
+        <Link to="/properties" className="setup-link">View property <ArrowUpRight size={15} /></Link>
       </div>
 
       <div className="metric-grid">
