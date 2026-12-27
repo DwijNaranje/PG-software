@@ -31,19 +31,19 @@ export function ResidentsPage() {
     const pid=property.data.id as string;setPropertyId(pid);
     const [r,a,b,roomResult,floorResult]=await Promise.all([
       supabase.from("residents").select("id,full_name,phone,whatsapp_number,email,joining_date,status").eq("organization_id",organizationId).eq("property_id",pid).order("created_at",{ascending:false}),
-      supabase.from("resident_allocations").select("id,resident_id,bed_id,room_id,start_date,monthly_rent,security_deposit_amount,status").eq("organization_id",organizationId).eq("status","active"),
+      supabase.from("resident_allocations").select("id,resident_id,bed_id,room_id,start_date,monthly_rent,security_deposit_amount,status"),
       // Fetch all bed statuses and normalize in the client. This avoids silently
       // hiding beds if an older database uses different status casing.
-      supabase.from("beds").select("id,bed_number,room_id,operational_status").eq("organization_id",organizationId).eq("property_id",pid),
-      supabase.from("rooms").select("id,room_number,default_monthly_rent,default_deposit,status,floor_id").eq("organization_id",organizationId).eq("property_id",pid),
-      supabase.from("floors").select("id,name").eq("organization_id",organizationId).eq("property_id",pid)
+      supabase.from("beds").select("id,bed_number,room_id,operational_status"),
+      supabase.from("rooms").select("id,room_number,default_monthly_rent,default_deposit,status,floor_id"),
+      supabase.from("floors").select("id,name")
     ]);
     const loadError=r.error||a.error||b.error||roomResult.error||floorResult.error;
     if(loadError){setError(loadError.message);setLoading(false);return;}
     setResidents((r.data||[]) as Resident[]);setAllocations((a.data||[]) as Allocation[]);
     const roomMap=new Map((roomResult.data||[]).map(room=>[room.id,room]));
     const floorMap=new Map((floorResult.data||[]).map(floor=>[floor.id,floor.name]));
-    const activeBedIds=new Set(((a.data||[]) as Allocation[]).map(al=>al.bed_id));
+    const activeBedIds=new Set(((a.data||[]) as Allocation[]).filter(al=>String(al.status).toLowerCase()==="active").map(al=>al.bed_id));
     const options:BedOption[]=(b.data||[]).flatMap(bed=>{
       const room=roomMap.get(bed.room_id);
       if(!room||String(room.status).toLowerCase()!=="active"||String(bed.operational_status).toLowerCase()!=="available"||activeBedIds.has(bed.id))return [];
