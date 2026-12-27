@@ -22,7 +22,7 @@ const navigation = [
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, role, signOut, organizationName } = useAuth();
-  const propertyName = organizationName?.trim() || "Gokul PG";
+  const propertyName = organizationName?.trim() || "Your property";
   const roleLabel = role === "super_admin" ? "Super Admin" : role === "owner" ? "Owner" : "Manager";
 
   return (
