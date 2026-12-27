@@ -110,7 +110,6 @@ export function PropertiesPage() {
   const changeStatus = async () => {
     if (!supabase || !organizationId || !property) return;
     const nextStatus = property.status === "active" ? "inactive" : "active";
-    const action = nextStatus === "inactive" ? "deactivate" : "reactivate";
     const confirmed = window.confirm(
       nextStatus === "inactive"
         ? "Deactivate Gokul PG? Staff access to operational records will be paused. Existing resident, rent and payment history will not be deleted. You can reactivate it later."
