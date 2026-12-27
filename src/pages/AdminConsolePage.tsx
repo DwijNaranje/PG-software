@@ -57,6 +57,8 @@ export function AdminConsolePage() {
   }
 
   const chosenUser = users.find((item) => item.id === selectedUser);
+  const owners = users.filter((item) => item.assignedRole === "owner");
+  const managers = users.filter((item) => item.assignedRole === "manager");
 
   return (
     <main className="admin-console">
@@ -88,7 +90,23 @@ export function AdminConsolePage() {
             </form>
           )}
         </div>
-        <p className="admin-console-note"><Building2 size={15}/> Once assigned, the user can sign in through the standard staff login page. An account can have only one active staff role.</p>
+        <section className="admin-staff-directory" aria-label="Assigned staff">
+          <div className="admin-staff-directory-heading">
+            <div><h2>Assigned staff</h2><p>See which accounts currently have access to Gokul PG.</p></div>
+            <span>{owners.length + managers.length} assigned</span>
+          </div>
+          <div className="admin-staff-groups">
+            <div className="admin-staff-group">
+              <div className="admin-staff-group-title"><strong>Owners</strong><span>{owners.length}</span></div>
+              {owners.length ? owners.map((item) => <div className="admin-staff-user" key={item.id}><span className="admin-staff-avatar">O</span><div><strong>{item.fullName || item.email}</strong>{item.fullName && <small>{item.email}</small>}</div><span className="admin-staff-role">Owner</span></div>) : <p className="admin-staff-empty">No owners assigned yet.</p>}
+            </div>
+            <div className="admin-staff-group">
+              <div className="admin-staff-group-title"><strong>Managers</strong><span>{managers.length}</span></div>
+              {managers.length ? managers.map((item) => <div className="admin-staff-user" key={item.id}><span className="admin-staff-avatar manager">M</span><div><strong>{item.fullName || item.email}</strong>{item.fullName && <small>{item.email}</small>}</div><span className="admin-staff-role manager">Manager</span></div>) : <p className="admin-staff-empty">No managers assigned yet.</p>}
+            </div>
+          </div>
+        </section>
+        <p className="admin-console-note"><Building2 size={15}/> You can assign any number of different registered users as Owners or Managers. Each individual account can hold one active staff role at a time.</p>
       </section>
       <footer className="admin-console-footer">© {new Date().getFullYear()} Gokul PG · Restricted platform administrator portal</footer>
     </main>
