@@ -37,7 +37,7 @@ export function ResidentsPage() {
     if(r.error||a.error||b.error){setError(r.error?.message||a.error?.message||b.error?.message||"Unable to load resident data.");setLoading(false);return;}
     setResidents((r.data||[]) as Resident[]);setAllocations((a.data||[]) as Allocation[]);
     const options=(b.data||[]).map((raw:any)=>({id:raw.id,bed_number:raw.bed_number,room_id:raw.room_id,room_number:raw.rooms.room_number,floor_name:raw.rooms.floors.name,default_monthly_rent:Number(raw.rooms.default_monthly_rent||0),default_deposit:Number(raw.rooms.default_deposit||0),operational_status:raw.operational_status,room_status:raw.rooms.status})) as BedOption[];
-    setBeds(options.filter(x=>x.room_status==="active"&&!allocations.some(al=>al.bed_id===x.id)));
+    const activeBedIds=new Set(((a.data||[]) as Allocation[]).map(al=>al.bed_id));\n    setBeds(options.filter(x=>x.room_status==="active"&&!activeBedIds.has(x.id)));
     setLoading(false);
   },[organizationId]);
   useEffect(()=>{void load();},[load]);
