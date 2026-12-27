@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { BedDouble, Building2, DoorOpen, Plus, RefreshCw, Save, X } from "lucide-react";
+import { BedDouble, Building2, DoorOpen, Plus, RefreshCw, Save, Trash2, X } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
 import { supabase } from "../../lib/supabase";
 
@@ -131,6 +131,43 @@ export function RoomsPage() {
     setSaving(false);
   };
 
+  const removeFloor = async (floor: Floor) => {
+    if (!supabase || !organizationId) return;
+    const { count, error: checkError } = await supabase.from("rooms").select("id", { count: "exact", head: true }).eq("organization_id", organizationId).eq("floor_id", floor.id);
+    if (checkError) { setError(checkError.message); return; }
+    if ((count || 0) > 0) { setError(`Cannot remove "${floor.name}" yet. Remove its rooms first.`); return; }
+    if (!window.confirm(`Remove floor "${floor.name}"? This cannot be undone.`)) return;
+    const { error: deleteError } = await supabase.from("floors").delete().eq("id", floor.id).eq("organization_id", organizationId);
+    if (deleteError) setError(deleteError.message);
+    else { setSuccess(`Floor "${floor.name}" removed.`); if (selectedFloor === floor.id) setSelectedFloor("all"); await load(); }
+  };
+
+  const removeRoom = async (room: Room) => {
+    if (!supabase || !organizationId) return;
+    const [{ count: bedCount, error: bedCheckError }, { count: allocationCount, error: allocationCheckError }] = await Promise.all([
+      supabase.from("beds").select("id", { count: "exact", head: true }).eq("organization_id", organizationId).eq("room_id", room.id),
+      supabase.from("resident_allocations").select("id", { count: "exact", head: true }).eq("organization_id", organizationId).eq("room_id", room.id)
+    ]);
+    if (bedCheckError || allocationCheckError) { setError(bedCheckError?.message || allocationCheckError?.message || "Could not verify room dependencies."); return; }
+    if ((bedCount || 0) > 0) { setError(`Cannot remove room ${room.room_number}. Remove its beds first.`); return; }
+    if ((allocationCount || 0) > 0) { setError(`Room ${room.room_number} has resident allocation history and cannot be deleted. Mark it inactive instead.`); return; }
+    if (!window.confirm(`Permanently remove room ${room.room_number}?`)) return;
+    const { error: deleteError } = await supabase.from("rooms").delete().eq("id", room.id).eq("organization_id", organizationId);
+    if (deleteError) setError(deleteError.message);
+    else { setSuccess(`Room ${room.room_number} removed.`); await load(); }
+  };
+
+  const removeBed = async (bed: Bed) => {
+    if (!supabase || !organizationId) return;
+    const { count, error: checkError } = await supabase.from("resident_allocations").select("id", { count: "exact", head: true }).eq("organization_id", organizationId).eq("bed_id", bed.id);
+    if (checkError) { setError(checkError.message); return; }
+    if ((count || 0) > 0) { setError(`Bed ${bed.bed_number} has resident allocation history and cannot be deleted. Mark it inactive instead.`); return; }
+    if (!window.confirm(`Permanently remove bed ${bed.bed_number}?`)) return;
+    const { error: deleteError } = await supabase.from("beds").delete().eq("id", bed.id).eq("organization_id", organizationId);
+    if (deleteError) setError(deleteError.message);
+    else { setSuccess(`Bed ${bed.bed_number} removed.`); await load(); }
+  };
+
   const updateRoomStatus = async (room: Room, status: Room["status"]) => {
     if (!supabase || !organizationId) return;
     setError(""); setSuccess("");
@@ -177,6 +214,11 @@ export function RoomsPage() {
         </div>}
       </div>
 
+      {floors.length > 0 && <div className="rooms-floor-manager">
+        <div className="rooms-floor-manager-heading"><div><h2>Floors</h2><p>Remove a floor only after all rooms have been removed.</p></div><span>{floors.length} floor{floors.length === 1 ? "" : "s"}</span></div>
+        <div className="rooms-floor-list">{floors.map(floor => <div className="rooms-floor-row" key={floor.id}><div><strong>{floor.name}</strong><span>{rooms.filter(room => room.floor_id === floor.id).length} rooms</span></div>{canManage && <button type="button" className="rooms-delete-button" onClick={() => void removeFloor(floor)} title={`Remove ${floor.name}`}><Trash2 size={14} /> Remove floor</button>}</div>)}</div>
+      </div>}
+
       {showFloorForm && <form className="module-form-card rooms-form-card" onSubmit={addFloor}>
         <div className="module-form-heading"><div><h2>Add floor</h2><p>Create a floor or building level.</p></div><button type="button" className="secondary-button" onClick={() => setShowFloorForm(false)}><X size={14} /> Close</button></div>
         <div className="module-form-grid"><label>Floor name<input required maxLength={60} placeholder="e.g. Ground floor" value={floorForm.name} onChange={e => setFloorForm(v => ({ ...v, name: e.target.value }))} /></label><label>Floor number<input type="number" min="0" max="100" placeholder="0" value={floorForm.floor_number} onChange={e => setFloorForm(v => ({ ...v, floor_number: e.target.value }))} /></label></div>
@@ -207,17 +249,18 @@ export function RoomsPage() {
           const occupied = roomBedList.filter(b => occupiedBedIds.has(b.id)).length;
           return <article className="room-inventory-card" key={room.id}>
             <div className="room-inventory-heading"><div className="room-inventory-icon"><DoorOpen size={19} /></div><div className="room-inventory-title"><h3>Room {room.room_number}</h3><p>{floorName(room.floor_id)}{room.room_type ? " · " + room.room_type : ""} · ₹{Number(room.default_monthly_rent || 0).toLocaleString("en-IN")}/month</p></div><span className={"room-status-chip " + room.status}>{room.status}</span>{canManage && <select aria-label={"Change status for room " + room.room_number} value={room.status} onChange={e => void updateRoomStatus(room, e.target.value as Room["status"])}><option value="active">Active</option><option value="maintenance">Maintenance</option><option value="inactive">Inactive</option></select>}</div>
+            {canManage && <div className="rooms-entity-actions"><button type="button" className="rooms-delete-button" onClick={() => void removeRoom(room)}><Trash2 size={13} /> Remove room</button></div>}
             <div className="room-bed-summary"><span>{roomBedList.length} beds</span><span>{occupied} occupied</span><span>{roomBedList.filter(b => b.operational_status === "available" && !occupiedBedIds.has(b.id)).length} available</span></div>
             <div className="bed-inventory-grid">{roomBedList.length ? roomBedList.map(bed => {
               const isOccupied = occupiedBedIds.has(bed.id);
               const bedStatus = isOccupied ? "occupied" : bed.operational_status;
-              return <div className={"bed-inventory-item " + bedStatus} key={bed.id}><BedDouble size={16} /><div><strong>{bed.bed_number}</strong><span>{bedStatus}</span></div>{canManage && !isOccupied && <select aria-label={"Change status for bed " + bed.bed_number} value={bed.operational_status} onChange={e => void updateBedStatus(bed, e.target.value as Bed["operational_status"])}><option value="available">Available</option><option value="maintenance">Maintenance</option><option value="inactive">Inactive</option></select>}</div>;
+              return <div className={"bed-inventory-item " + bedStatus} key={bed.id}><BedDouble size={16} /><div><strong>{bed.bed_number}</strong><span>{bedStatus}</span></div>{canManage && !isOccupied && <select aria-label={"Change status for bed " + bed.bed_number} value={bed.operational_status} onChange={e => void updateBedStatus(bed, e.target.value as Bed["operational_status"])}><option value="available">Available</option><option value="maintenance">Maintenance</option><option value="inactive">Inactive</option></select>}{canManage && !isOccupied && <button type="button" className="rooms-icon-delete" aria-label={"Remove bed " + bed.bed_number} title="Remove bed" onClick={() => void removeBed(bed)}><Trash2 size={13} /></button>}</div>;
             }) : <p className="rooms-no-beds">No beds added to this room yet.</p>}</div>
             {canManage && <button className="rooms-add-bed-link" onClick={() => { setBedForm({ room_id: room.id, bed_number: "" }); setShowBedForm(true); setShowFloorForm(false); setShowRoomForm(false); }}><Plus size={13} /> Add bed to this room</button>}
           </article>;
         })}</div>
       )}
-      <p className="module-footnote">Bed occupancy is calculated from active resident allocations. Occupied beds cannot be marked unavailable. Rooms and beds are retained for historical records; use status controls instead of deleting inventory.</p>
+      <p className="module-footnote">Bed occupancy is calculated from active resident allocations. Occupied beds cannot be deleted. Inventory with resident allocation history is protected; mark it inactive instead.</p>
     </section>
   );
 }
