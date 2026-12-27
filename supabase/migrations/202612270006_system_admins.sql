@@ -11,6 +11,8 @@ alter table public.system_admins enable row level security;
 revoke all on public.system_admins from anon, authenticated;
 grant select on public.system_admins to authenticated;
 
+drop policy if exists system_admins_self_select on public.system_admins;
+
 create policy system_admins_self_select
 on public.system_admins
 for select to authenticated
