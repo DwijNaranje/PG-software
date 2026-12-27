@@ -4,7 +4,9 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { supabase, isSupabaseConfigured } from "../lib/supabase";
 import { useAuth } from "../auth/AuthProvider";
 
-export function LoginPage() {
+const ADMIN_LOGIN_PATH = "/gpg-platform-control-9f4c2";
+
+export function LoginPage({ adminOnly = false }: { adminOnly?: boolean }) {
   const { user, role, loading: authLoading, accessError } = useAuth();
   const location = useLocation();
   const [email, setEmail] = useState("");
@@ -13,7 +15,11 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  if (!authLoading && user && role) return <Navigate to={(location.state as { from?: string } | null)?.from || "/dashboard"} replace />;
+  if (!authLoading && user && role) {
+    if (adminOnly && role !== "super_admin") return <Navigate to="/login" replace />;
+    if (!adminOnly && role === "super_admin") return <Navigate to={ADMIN_LOGIN_PATH} replace />;
+    return <Navigate to={(location.state as { from?: string } | null)?.from || "/dashboard"} replace />;
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,9 +40,9 @@ export function LoginPage() {
         <div className="login-visual-content">
           <Link to="/" className="login-brand"><span className="login-brand-mark">G</span><span>Gokul PG</span></Link>
           <div className="login-message">
-            <span className="login-kicker">PROPERTY MANAGEMENT PLATFORM</span>
-            <h1>One place to manage every part of your PG.</h1>
-            <p>Secure access for your operations team, property owners and platform administrators.</p>
+            <span className="login-kicker">{adminOnly ? "RESTRICTED PLATFORM ACCESS" : "PROPERTY MANAGEMENT PLATFORM"}</span>
+            <h1>{adminOnly ? "Platform administration, securely." : "One place to manage every part of your PG."}</h1>
+            <p>Secure access for property owners and operations managers.</p>
           </div>
           <div className="login-visual-footer"><ShieldCheck size={16} /> Secure staff access · Powered by Supabase</div>
         </div>
@@ -45,9 +51,9 @@ export function LoginPage() {
       <section className="login-panel-wrap">
         <div className="login-card">
           <div className="login-card-icon"><KeyRound size={21} /></div>
-          <span className="eyebrow">WELCOME BACK</span>
-          <h2>Sign in to your account</h2>
-          <p className="login-intro">Use the email and password created for you by your administrator.</p>
+          <span className="eyebrow">{adminOnly ? "SUPER ADMINISTRATOR" : "WELCOME BACK"}</span>
+          <h2>{adminOnly ? "Platform administrator sign in" : "Sign in to your account"}</h2>
+          <p className="login-intro">{adminOnly ? "This restricted sign-in is for the designated platform administrator only." : "Use the account credentials created for you by your administrator."}</p>
           {!isSupabaseConfigured && <div className="login-alert">Supabase is not configured. Add the required environment variables before signing in.</div>}
           {accessError && user && <div className="login-alert">{accessError}</div>}
           {error && <div className="login-alert" role="alert">{error}</div>}
@@ -61,7 +67,7 @@ export function LoginPage() {
             </div>
             <button className="login-submit" type="submit" disabled={submitting || !isSupabaseConfigured}>{submitting ? "Signing in…" : "Sign in securely"}</button>
           </form>
-          <div className="login-footnote"><ShieldCheck size={14} /> Access is assigned by your Gokul PG administrator.</div>
+          <div className="login-footnote"><ShieldCheck size={14} /> {adminOnly ? "Access is checked against the platform administrator registry." : "Access is limited to authorised Owner and Manager accounts."}</div>
           <Link to="/" className="login-home-link">← Back to home</Link>
         </div>
         <div className="login-copyright">© {new Date().getFullYear()} Gokul PG. All rights reserved.</div>
