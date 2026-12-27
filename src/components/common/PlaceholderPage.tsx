@@ -3,7 +3,7 @@ import { useAuth } from "../../auth/AuthProvider";
 
 export function PlaceholderPage({ title, description }: { title: string; description: string }) {
   const { organizationName } = useAuth();
-  const propertyName = organizationName?.trim() || "Gokul PG";
+  const propertyName = organizationName?.trim() || "Your property";
   return (
     <section className="module-page">
       <div className="page-heading">
