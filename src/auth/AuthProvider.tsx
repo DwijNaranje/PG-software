@@ -19,7 +19,12 @@ async function resolveAccess(user: User): Promise<{ role: StaffRole; organizatio
   if (!supabase) throw new Error("Supabase is not configured. Add the project URL and publishable key.");
 
   const { data: admin, error: adminError } = await supabase
-    .from("system_admins").select("user_id").eq("user_id", user.id).eq("is_active", true).maybeSingle();
+    .from("system_admins")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .eq("is_active", true)
+    .maybeSingle();
+
   if (adminError) throw new Error("Unable to verify your staff role. Apply the latest database migrations and try again.");
   if (admin) return { role: "super_admin", organizationId: null };
 
@@ -44,23 +49,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [organizationId, setOrganizationId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [accessError, setAccessError] = useState<string | null>(null);
-
-  const refreshAccess = async () => {
-    if (!session?.user) return;
-    setLoading(true);
-    setAccessError(null);
-    try {
-      const access = await resolveAccess(session.user);
-      setRole(access.role);
-      setOrganizationId(access.organizationId);
-    } catch (error) {
-      setRole(null);
-      setOrganizationId(null);
-      setAccessError(error instanceof Error ? error.message : "Unable to verify account access.");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   useEffect(() => {
     if (!supabase) {
@@ -94,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    supabase.auth.getSession().then(({ data }) => load(data.session));
+    void supabase.auth.getSession().then(({ data }) => load(data.session));
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       void load(nextSession);
     });
@@ -105,14 +93,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthState>(() => ({
-    session, user: session?.user ?? null, role, organizationId, loading, accessError,
+    session,
+    user: session?.user ?? null,
+    role,
+    organizationId,
+    loading,
+    accessError,
     signOut: async () => {
       if (!supabase) return;
-      await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
       setRole(null);
       setOrganizationId(null);
       setAccessError(null);
-    },
+    }
   }), [session, role, organizationId, loading, accessError]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
