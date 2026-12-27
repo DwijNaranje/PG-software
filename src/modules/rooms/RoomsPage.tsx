@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { BedDouble, Building2, DoorOpen, Plus, RefreshCw, Save, Trash2, X } from "lucide-react";
+import { BedDouble, Building2, DoorOpen, Pencil, Plus, RefreshCw, Save, Trash2, X } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
 import { supabase } from "../../lib/supabase";
 
 type Floor = { id: string; name: string; floor_number: number | null };
-type Room = { id: string; floor_id: string; room_number: string; room_type: string | null; default_monthly_rent: number; default_deposit: number; status: "active" | "maintenance" | "inactive" };
+type Room = { id: string; floor_id: string; room_number: string; room_type: string | null; sharing_capacity: number; default_monthly_rent: number; default_deposit: number; status: "active" | "maintenance" | "inactive" };
 type Bed = { id: string; room_id: string; bed_number: string; operational_status: "available" | "maintenance" | "inactive" };
 type Allocation = { bed_id: string; status: string };
 
@@ -29,6 +29,8 @@ export function RoomsPage() {
   const [floorForm, setFloorForm] = useState({ name: "", floor_number: "" });
   const [roomForm, setRoomForm] = useState({ floor_id: "", room_number: "", room_type: "", default_monthly_rent: "", default_deposit: "" });
   const [bedForm, setBedForm] = useState({ room_id: "", bed_number: "" });
+  const [editingRoomId, setEditingRoomId] = useState<string | null>(null);
+  const [editRoomForm, setEditRoomForm] = useState({ floor_id: "", room_number: "", room_type: "", sharing_capacity: "1", default_monthly_rent: "0", default_deposit: "0", status: "active" as Room["status"] });
 
   const load = useCallback(async () => {
     if (!supabase || !organizationId) {
@@ -54,7 +56,7 @@ export function RoomsPage() {
     setPropertyId(pid);
     const [floorResult, roomResult, bedResult] = await Promise.all([
       supabase.from("floors").select("id,name,floor_number").eq("organization_id", organizationId).eq("property_id", pid).order("floor_number", { ascending: true, nullsFirst: true }).order("name"),
-      supabase.from("rooms").select("id,floor_id,room_number,room_type,default_monthly_rent,default_deposit,status").eq("organization_id", organizationId).eq("property_id", pid).order("room_number"),
+      supabase.from("rooms").select("id,floor_id,room_number,room_type,sharing_capacity,default_monthly_rent,default_deposit,status").eq("organization_id", organizationId).eq("property_id", pid).order("room_number"),
       supabase.from("beds").select("id,room_id,bed_number,operational_status").eq("organization_id", organizationId).eq("property_id", pid).order("bed_number")
     ]);
     const firstError = floorResult.error || roomResult.error || bedResult.error;
@@ -120,7 +122,7 @@ export function RoomsPage() {
     setSaving(true); setError(""); setSuccess("");
     const { error: insertError } = await supabase.from("rooms").insert({
       organization_id: organizationId, property_id: propertyId, floor_id: roomForm.floor_id,
-      room_number: roomForm.room_number.trim(), room_type: roomForm.room_type.trim() || null,
+      room_number: roomForm.room_number.trim(), room_type: roomForm.room_type.trim() || null, sharing_capacity: 1,
       default_monthly_rent: Number(roomForm.default_monthly_rent || 0),
       default_deposit: Number(roomForm.default_deposit || 0), status: "active"
     });
@@ -179,6 +181,49 @@ export function RoomsPage() {
     const { error: deleteError } = await supabase.from("beds").delete().eq("id", bed.id).eq("organization_id", organizationId);
     if (deleteError) setError(deleteError.message);
     else { setSuccess(`Bed ${bed.bed_number} removed.`); await load(); }
+  };
+
+  const beginEditRoom = (room: Room) => {
+    setEditingRoomId(room.id);
+    setEditRoomForm({
+      floor_id: room.floor_id,
+      room_number: room.room_number,
+      room_type: room.room_type || "",
+      sharing_capacity: String(room.sharing_capacity || 1),
+      default_monthly_rent: String(room.default_monthly_rent ?? 0),
+      default_deposit: String(room.default_deposit ?? 0),
+      status: room.status
+    });
+    setError(""); setSuccess("");
+  };
+
+  const saveRoomDetails = async (event: FormEvent, room: Room) => {
+    event.preventDefault();
+    if (!supabase || !organizationId) return;
+    const capacity = Number(editRoomForm.sharing_capacity);
+    const rent = Number(editRoomForm.default_monthly_rent);
+    const deposit = Number(editRoomForm.default_deposit);
+    if (!Number.isInteger(capacity) || capacity < 1 || capacity > 20 || rent < 0 || deposit < 0) {
+      setError("Enter a sharing capacity from 1 to 20 and valid non-negative rent and deposit amounts.");
+      return;
+    }
+    setSaving(true); setError(""); setSuccess("");
+    const { error: updateError } = await supabase.from("rooms").update({
+      floor_id: editRoomForm.floor_id,
+      room_number: editRoomForm.room_number.trim(),
+      room_type: editRoomForm.room_type.trim() || null,
+      sharing_capacity: capacity,
+      default_monthly_rent: rent,
+      default_deposit: deposit,
+      status: editRoomForm.status
+    }).eq("id", room.id).eq("organization_id", organizationId);
+    if (updateError) setError(updateError.message);
+    else {
+      setSuccess(`Room ${editRoomForm.room_number.trim()} updated. Default rent and deposit apply to future resident allocations; existing resident agreements and invoices are unchanged.`);
+      setEditingRoomId(null);
+      await load();
+    }
+    setSaving(false);
   };
 
   const updateRoomStatus = async (room: Room, status: Room["status"]) => {
@@ -269,8 +314,21 @@ export function RoomsPage() {
           const roomBedList = roomBeds(room.id);
           const occupied = roomBedList.filter(b => occupiedBedIds.has(b.id)).length;
           return <article className="room-inventory-card" key={room.id}>
-            <div className="room-inventory-heading"><div className="room-inventory-icon"><DoorOpen size={19} /></div><div className="room-inventory-title"><h3>Room {room.room_number}</h3><p>{floorName(room.floor_id)}{room.room_type ? " · " + room.room_type : ""} · ₹{Number(room.default_monthly_rent || 0).toLocaleString("en-IN")}/month</p></div><span className={"room-status-chip " + room.status}>{room.status}</span>{canManage && <select aria-label={"Change status for room " + room.room_number} value={room.status} onChange={e => void updateRoomStatus(room, e.target.value as Room["status"])}><option value="active">Active</option><option value="maintenance">Maintenance</option><option value="inactive">Inactive</option></select>}</div>
-            {canManage && <div className="rooms-entity-actions"><button type="button" className="rooms-delete-button" onClick={() => void removeRoom(room)}><Trash2 size={13} /> Remove room</button></div>}
+            <div className="room-inventory-heading"><div className="room-inventory-icon"><DoorOpen size={19} /></div><div className="room-inventory-title"><h3>Room {room.room_number}</h3><p>{floorName(room.floor_id)}{room.room_type ? " · " + room.room_type : ""} · {room.sharing_capacity || 1}-sharing · ₹{Number(room.default_monthly_rent || 0).toLocaleString("en-IN")}/month</p></div><span className={"room-status-chip " + room.status}>{room.status}</span>{canManage && <select aria-label={"Change status for room " + room.room_number} value={room.status} onChange={e => void updateRoomStatus(room, e.target.value as Room["status"])}><option value="active">Active</option><option value="maintenance">Maintenance</option><option value="inactive">Inactive</option></select>}</div>
+            {canManage && <div className="rooms-entity-actions"><button type="button" className="secondary-button" onClick={() => editingRoomId === room.id ? setEditingRoomId(null) : beginEditRoom(room)}><Pencil size={13} /> {editingRoomId === room.id ? "Close edit" : "Edit room"}</button><button type="button" className="rooms-delete-button" onClick={() => void removeRoom(room)}><Trash2 size={13} /> Remove room</button></div>}
+            {editingRoomId === room.id && <form className="module-form-card rooms-form-card" onSubmit={event => void saveRoomDetails(event, room)}>
+              <div className="module-form-heading"><div><h2>Edit room {room.room_number}</h2><p>Update room layout, sharing and pricing defaults.</p></div><button type="button" className="secondary-button" onClick={() => setEditingRoomId(null)}><X size={14} /> Close</button></div>
+              <div className="module-form-grid">
+                <label>Floor<select required value={editRoomForm.floor_id} onChange={e => setEditRoomForm(v => ({ ...v, floor_id: e.target.value }))}>{floors.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
+                <label>Room number / name<input required maxLength={30} value={editRoomForm.room_number} onChange={e => setEditRoomForm(v => ({ ...v, room_number: e.target.value }))} /></label>
+                <label>Room type<input maxLength={50} placeholder="Standard / AC / Non-AC" value={editRoomForm.room_type} onChange={e => setEditRoomForm(v => ({ ...v, room_type: e.target.value }))} /></label>
+                <label>Sharing capacity<input type="number" required min="1" max="20" step="1" value={editRoomForm.sharing_capacity} onChange={e => setEditRoomForm(v => ({ ...v, sharing_capacity: e.target.value }))} /><small>Maximum residents intended for this room.</small></label>
+                <label>Default monthly rent per resident (₹)<input type="number" required min="0" step="0.01" value={editRoomForm.default_monthly_rent} onChange={e => setEditRoomForm(v => ({ ...v, default_monthly_rent: e.target.value }))} /></label>
+                <label>Default security deposit (₹)<input type="number" required min="0" step="0.01" value={editRoomForm.default_deposit} onChange={e => setEditRoomForm(v => ({ ...v, default_deposit: e.target.value }))} /></label>
+                <label>Room status<select value={editRoomForm.status} onChange={e => setEditRoomForm(v => ({ ...v, status: e.target.value as Room["status"] }))}><option value="active">Active</option><option value="maintenance">Maintenance</option><option value="inactive">Inactive</option></select></label>
+              </div>
+              <div className="module-form-actions"><button className="primary-button" disabled={saving}><Save size={14} /> {saving ? "Saving…" : "Save room details"}</button></div>
+            </form>}
             <div className="room-bed-summary"><span>{roomBedList.length} beds</span><span>{occupied} occupied</span><span>{roomBedList.filter(b => b.operational_status === "available" && !occupiedBedIds.has(b.id)).length} available</span></div>
             <div className="bed-inventory-grid">{roomBedList.filter(matchesBedFilter).length ? roomBedList.filter(matchesBedFilter).map(bed => {
               const isOccupied = occupiedBedIds.has(bed.id);
