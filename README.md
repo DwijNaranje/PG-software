@@ -55,7 +55,7 @@ The frontend currently shows setup states rather than fabricated occupancy or fi
 
 ## Staff login and role setup
 
-The app now opens at `/login`. Staff sign in with the email/password accounts you create in **Supabase Dashboard → Authentication → Users**. Public sign-up and resident login are not provided.
+The public homepage (`/`) includes a prominent **Staff login** link. Staff sign in at `/login` with the email/password accounts you create in **Supabase Dashboard → Authentication → Users**. After successful role verification, staff are sent to `/dashboard`. Public sign-up and resident login are not provided.
 
 Apply the new migration before deploying the frontend:
 
@@ -111,4 +111,4 @@ do update set role = 'manager', status = 'active', joined_at = now();
 
 The login page verifies Super Admin membership in `system_admins`, and Owner/Manager access in `organization_members`. Do not assign roles through editable user metadata. The browser cannot create or promote Super Admin accounts. A user without an active staff role will be denied access. Keep the Supabase service-role key private and never add it to frontend environment variables.
 
-Current role-based login and session protection are implemented; the existing operational dashboard modules are still the current shared shell and need their own role-specific features/permissions as those modules are built.
+Current role-based login and session protection are implemented. The existing operational dashboard modules are still a shared foundation and need their own role-specific features/permissions as those modules are built.
