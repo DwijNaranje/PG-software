@@ -10,7 +10,7 @@ export function PublicHomePage() {
   return (
     <main className="public-home">
       <header className="public-home-nav">
-        <Link to="/" className="public-home-brand"><span className="public-home-mark">G</span><span>Gokul PG</span></Link>
+        <Link to="/" className="public-home-brand"><span className="public-home-mark">I</span><span>INTRAHELP</span></Link>
         <Link to={destination} className="public-home-login"><KeyRound size={16} />{loading ? "Checking access…" : actionLabel}</Link>
       </header>
       <section className="public-home-hero">
@@ -25,7 +25,7 @@ export function PublicHomePage() {
         </div>
         <div className="public-home-visual" aria-hidden="true">
           <div className="home-visual-window">
-            <div className="home-window-top"><span /><span /><span /><b>Gokul PG · Workspace</b></div>
+            <div className="home-window-top"><span /><span /><span /><b>INTRAHELP · Workspace</b></div>
             <div className="home-window-body">
               <div className="home-window-sidebar"><i /><i /><i /><i /></div>
               <div className="home-window-content">
@@ -39,7 +39,7 @@ export function PublicHomePage() {
           <div className="home-float-card"><Building2 size={18} /><span><b>One secure workspace</b><small>For your whole team</small></span></div>
         </div>
       </section>
-      <footer className="public-home-footer">© {new Date().getFullYear()} Gokul PG <span>·</span> Staff access only. Resident login is not available.</footer>
+      <footer className="public-home-footer">© {new Date().getFullYear()} INTRAHELP <span>·</span> PROPERTY MANAGEMENT <span>·</span> Staff access only. Resident login is not available.</footer>
     </main>
   );
 }
