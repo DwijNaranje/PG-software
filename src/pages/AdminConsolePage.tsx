@@ -81,7 +81,7 @@ export function AdminConsolePage() {
         <div className="admin-console-account"><span>{user?.email}</span><button onClick={() => void signOut()}><LogOut size={16}/> Sign out</button></div>
       </header>
       <section className="admin-console-content">
-        <div className="admin-console-heading"><span><ShieldCheck size={15}/> RESTRICTED ADMINISTRATOR ACCESS</span><h1>Assign staff roles</h1><p>Choose an existing Supabase Auth user and assign Owner or Manager in the single Gokul PG organization. User details and passwords are managed in Supabase Authentication.</p></div>
+        <div className="admin-console-heading"><span><ShieldCheck size={15}/> RESTRICTED ADMINISTRATOR ACCESS</span><h1>Assign staff roles</h1><p>Choose an existing Supabase Auth user and assign Owner or Manager in the single property organization. User details and passwords are managed in Supabase Authentication.</p></div>
         <div className="admin-console-card">
           <div className="admin-console-card-title"><div className="admin-console-icon"><UserCheck size={20}/></div><div><h2>Assign an existing user</h2><p>Users are fetched from Auth, including accounts that already have a staff role.</p></div><button type="button" className="admin-refresh-button" onClick={() => void loadData()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
           {loading ? <div className="admin-console-hint">Loading users from Supabase Authentication…</div> : (
@@ -106,7 +106,7 @@ export function AdminConsolePage() {
         </div>
         <section className="admin-staff-directory" aria-label="Assigned staff">
           <div className="admin-staff-directory-heading">
-            <div><h2>Assigned staff</h2><p>See which accounts currently have access to Gokul PG.</p></div>
+            <div><h2>Assigned staff</h2><p>See which accounts currently have access to the property.</p></div>
             <span>{owners.length + managers.length} assigned</span>
           </div>
           <div className="admin-staff-groups">
