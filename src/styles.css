@@ -227,3 +227,35 @@
 .danger-outline-button{display:inline-flex;align-items:center;justify-content:center;border:1px solid #edcaca;background:#fffafa;color:#a34b4b;border-radius:8px;padding:9px 12px;font-size:10px;font-weight:750;white-space:nowrap}
 .danger-outline-button:hover{background:#fff0f0}
 @media(max-width:650px){.property-management-actions{align-items:flex-start;flex-direction:column}.property-form-wide{grid-column:auto}.property-edit-hint{margin-left:0}}
+
+
+/* Rooms & beds inventory */
+.rooms-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 22px}
+.rooms-stat-card{display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid #e8edf2;border-radius:11px;padding:15px}
+.rooms-stat-card span{font-size:10px;color:#7c8999}.rooms-stat-card strong{font-size:24px;line-height:1.2;color:#293e55}.rooms-stat-card small{font-size:9px;color:#9aa5b1}
+.rooms-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:4px 0 14px}
+.rooms-toolbar h2{font-size:14px;color:#33475e;margin:0}.rooms-toolbar p{font-size:10px;color:#8d99a8;margin:5px 0 0}
+.rooms-toolbar-actions{display:flex;gap:7px;flex-wrap:wrap}
+.rooms-form-card{margin-bottom:14px}
+.module-form-grid select,.rooms-filter-row select,.room-inventory-heading select,.bed-inventory-item select{height:40px;border:1px solid #e0e6ed;border-radius:8px;padding:0 10px;font-size:11px;color:#33465d;background:#fff;min-width:0}
+.rooms-filter-row{display:flex;align-items:center;justify-content:space-between;margin:16px 0 12px;color:#8b98a7;font-size:10px}
+.rooms-filter-row label{display:flex;align-items:center;gap:9px;font-weight:700;color:#596b80}
+.rooms-filter-row select{height:34px}
+.rooms-list{display:flex;flex-direction:column;gap:12px}
+.room-inventory-card{background:#fff;border:1px solid #e7edf3;border-radius:12px;padding:15px 17px}
+.room-inventory-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.room-inventory-icon{height:36px;width:36px;display:grid;place-items:center;border-radius:10px;background:#edf3fa;color:#416c96;flex-shrink:0}
+.room-inventory-title{flex:1;min-width:0}.room-inventory-title h3{margin:0;color:#34485e;font-size:13px}.room-inventory-title p{margin:4px 0 0;color:#8996a5;font-size:10px;overflow-wrap:anywhere}
+.room-status-chip{font-size:9px;text-transform:capitalize;border-radius:20px;padding:5px 8px;background:#edf7f0;color:#43845b}
+.room-status-chip.maintenance{background:#fff6e9;color:#a9792c}.room-status-chip.inactive{background:#f1f3f6;color:#7c8999}
+.room-inventory-heading select{height:30px;font-size:10px}
+.room-bed-summary{display:flex;gap:14px;padding:12px 0 9px;margin-top:10px;border-top:1px solid #f0f3f6;color:#7e8b9a;font-size:9px}
+.bed-inventory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bed-inventory-item{display:flex;align-items:center;gap:8px;min-width:0;padding:9px;border:1px solid #e7edf2;border-radius:9px;color:#4d789e;background:#f8fbfe}
+.bed-inventory-item>div{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}.bed-inventory-item strong{font-size:10px;color:#435a70}.bed-inventory-item span{font-size:9px;color:#8190a0;text-transform:capitalize}
+.bed-inventory-item.occupied{background:#f2f7f2;border-color:#e1ede2;color:#54835c}.bed-inventory-item.maintenance{background:#fff8ed;border-color:#f1e6d3;color:#a87936}.bed-inventory-item.inactive{background:#f4f5f7;border-color:#e7e9ed;color:#8b929d}
+.bed-inventory-item select{height:27px;max-width:85px;padding:0 5px;font-size:9px}
+.rooms-no-beds{margin:0;padding:10px 0;color:#9aa5b1;font-size:10px}
+.rooms-add-bed-link{display:inline-flex;align-items:center;gap:5px;margin-top:12px;padding:0;border:0;background:transparent;color:#426e98;font-size:10px;font-weight:700;cursor:pointer}
+@media(max-width:800px){.rooms-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rooms-toolbar{align-items:flex-start;flex-direction:column}.rooms-toolbar-actions{width:100%}}
+@media(max-width:520px){.room-inventory-heading{flex-wrap:wrap}.room-inventory-title{flex-basis:calc(100% - 50px)}.room-inventory-heading select{margin-left:auto}.bed-inventory-grid{grid-template-columns:1fr 1fr}.rooms-filter-row{align-items:flex-start;flex-direction:column;gap:8px}}
