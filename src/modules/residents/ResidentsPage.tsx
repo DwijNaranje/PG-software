@@ -15,6 +15,7 @@ export function ResidentsPage() {
   const [residents,setResidents]=useState<Resident[]>([]);
   const [allocations,setAllocations]=useState<Allocation[]>([]);
   const [beds,setBeds]=useState<BedOption[]>([]);
+  const [inventoryInfo,setInventoryInfo]=useState("");
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
@@ -31,12 +32,12 @@ export function ResidentsPage() {
     const pid=property.data.id as string;setPropertyId(pid);
     const [r,a,b,roomResult,floorResult]=await Promise.all([
       supabase.from("residents").select("id,full_name,phone,whatsapp_number,email,joining_date,status").eq("organization_id",organizationId).eq("property_id",pid).order("created_at",{ascending:false}),
-      supabase.from("resident_allocations").select("id,resident_id,bed_id,room_id,start_date,monthly_rent,security_deposit_amount,status"),
-      // Fetch all bed statuses and normalize in the client. This avoids silently
-      // hiding beds if an older database uses different status casing.
-      supabase.from("beds").select("id,bed_number,room_id,operational_status"),
-      supabase.from("rooms").select("id,room_number,default_monthly_rent,default_deposit,status,floor_id"),
-      supabase.from("floors").select("id,name")
+      supabase.from("resident_allocations").select("id,resident_id,bed_id,room_id,start_date,monthly_rent,security_deposit_amount,status").eq("organization_id",organizationId).eq("property_id",pid),
+      // Use the same tenant/property scope as Rooms & Beds so both screens
+      // operate on exactly the same inventory records.
+      supabase.from("beds").select("id,bed_number,room_id,operational_status").eq("organization_id",organizationId).eq("property_id",pid),
+      supabase.from("rooms").select("id,room_number,default_monthly_rent,default_deposit,status,floor_id").eq("organization_id",organizationId).eq("property_id",pid),
+      supabase.from("floors").select("id,name").eq("organization_id",organizationId).eq("property_id",pid)
     ]);
     const loadError=r.error||a.error||b.error||roomResult.error||floorResult.error;
     if(loadError){setError(loadError.message);setLoading(false);return;}
@@ -50,6 +51,8 @@ export function ResidentsPage() {
       return [{id:bed.id,bed_number:bed.bed_number,room_id:bed.room_id,room_number:room.room_number,floor_name:floorMap.get(room.floor_id)||"Floor",default_monthly_rent:Number(room.default_monthly_rent||0),default_deposit:Number(room.default_deposit||0),operational_status:bed.operational_status,room_status:room.status}];
     });
     setBeds(options);
+    const bedStatusSummary=(b.data||[]).reduce((acc:Record<string,number>,bed)=>{const key=String(bed.operational_status||"NULL").toLowerCase();acc[key]=(acc[key]||0)+1;return acc;},{});
+    setInventoryInfo(`Inventory check: ${floorResult.data?.length||0} floors, ${roomResult.data?.length||0} rooms, ${b.data?.length||0} beds; ${options.length} eligible. Bed statuses: ${Object.entries(bedStatusSummary).map(([k,v])=>`${k}=${v}`).join(", ")||"none"}.`);
     setLoading(false);
   },[organizationId]);
   useEffect(()=>{void load();},[load]);
@@ -88,7 +91,7 @@ export function ResidentsPage() {
         <label>Monthly rent due day<input required type="number" min="1" max="28" value={form.billing_day} onChange={e=>setForm(v=>({...v,billing_day:e.target.value}))}/></label>
       </div>
       <div className="module-form-actions"><button className="primary-button" disabled={saving||!beds.length}><Save size={15}/>{saving?"Saving resident…":"Register and allocate bed"}</button></div>
-      {!beds.length&&<p className="rooms-inline-note">No available beds found. Add an available bed under Rooms & Beds before registering a resident.</p>}
+      {!beds.length&&<p className="rooms-inline-note">{inventoryInfo||"No available beds found."} Check Rooms & Beds and confirm the bed is marked Available in an Active room.</p>}
     </form>}
     <div className="residents-list-panel">
       <div className="residents-list-toolbar"><div><h2>Resident directory</h2><p>{filtered.length} of {residents.length} residents</p></div><div className="residents-search"><Search size={16}/><input aria-label="Search residents" placeholder="Search name, phone or email" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-button" onClick={()=>void load()} disabled={loading}><RefreshCw size={14}/>Refresh</button></div>
