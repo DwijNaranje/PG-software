@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { KeyRound, LogOut, ShieldCheck, UserPlus, Building2, Users } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
@@ -28,7 +28,7 @@ export function AdminConsolePage() {
     return data;
   }
 
-  async function loadOrganizations() {
+  const loadOrganizations = useCallback(async () => {
     setLoading(true);
     try {
       const data = await callAdmin("list_organizations");
@@ -37,9 +37,9 @@ export function AdminConsolePage() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to load organizations.");
     } finally { setLoading(false); }
-  }
+  }, [organizationId]);
 
-  useEffect(() => { void loadOrganizations(); }, []);
+  useEffect(() => { void loadOrganizations(); }, [loadOrganizations]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(""); setMessage("");
