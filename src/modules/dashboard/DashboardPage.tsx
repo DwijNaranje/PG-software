@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/AuthProvider";
 
 const metrics = [
-  { label: "Active property", value: "1", note: "{propertyName} workspace", icon: BedDouble, tone: "blue" },
+  { label: "Active property", value: "1", note: "Single property workspace", icon: BedDouble, tone: "blue" },
   { label: "Occupied beds", value: "—", note: "Calculated from active allocations", icon: BedDouble, tone: "violet" },
   { label: "Active residents", value: "—", note: "Registered resident records", icon: Users, tone: "green" },
   { label: "Rent collected", value: "—", note: "Confirmed manual payments", icon: Wallet, tone: "amber" }
@@ -39,7 +39,7 @@ export function DashboardPage() {
         {metrics.map(({ label, value, note, icon: Icon, tone }) => (
           <div className="metric-card" key={label}>
             <div className="metric-top"><span>{label}</span><div className={"metric-icon " + tone}><Icon size={18} /></div></div>
-            <div className="metric-value">{value}</div><div className="metric-note">{note}</div>
+            <div className="metric-value">{value}</div><div className="metric-note">{label === "Active property" ? `${propertyName} workspace` : note}</div>
           </div>
         ))}
       </div>
