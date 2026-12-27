@@ -175,3 +175,7 @@
 .admin-staff-role.manager{color:#397253;background:#eef7f1}
 .admin-staff-empty{margin:13px 0 3px;color:#96a1af;font-size:11px}
 @media(max-width:650px){.admin-staff-groups{grid-template-columns:1fr}.admin-staff-directory{padding:17px}.admin-staff-directory-heading{align-items:flex-start}}
+
+.admin-staff-remove{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #f0d8d8;background:#fffafa;color:#a34b4b;border-radius:7px;padding:6px 8px;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
+.admin-staff-remove:hover:not(:disabled){background:#fff0f0;border-color:#e8bcbc}
+.admin-staff-remove:disabled{opacity:.55;cursor:wait}
