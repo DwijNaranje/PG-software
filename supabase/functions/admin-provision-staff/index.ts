@@ -21,26 +21,24 @@ Deno.serve(async (req) => {
   const { data: authData, error: authError } = await adminClient.auth.getUser(token);
   if (authError || !authData.user) return response({ error: "Your session is invalid. Sign out and sign in again." }, 401);
 
-  const { data: adminRole, error: roleError } = await adminClient.from("system_admins")
-    .select("user_id").eq("user_id", authData.user.id).eq("is_active", true).maybeSingle();
-  if (roleError || !adminRole) return response({ error: "This Supabase project does not recognize your account as an active Super Admin. Check the app's Supabase project URL and system_admins record." }, 403);
+  const superAdminEmail = "dwijnaranjex12@gmail.com";
+  if ((authData.user.email || "").trim().toLowerCase() !== superAdminEmail) {
+    return response({ error: "Only the configured platform administrator can assign Owner and Manager roles." }, 403);
+  }
 
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return response({ error: "Invalid request body." }, 400); }
 
   if (body.action === "list_assignable_users") {
-    const [usersResult, membershipsResult, adminsResult, organizationsResult] = await Promise.all([
+    const [usersResult, membershipsResult, organizationsResult] = await Promise.all([
       adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 }),
       adminClient.from("organization_members").select("id,user_id,organization_id,role,status").in("status", ["active", "invited"]),
-      adminClient.from("system_admins").select("user_id"),
       adminClient.from("organizations").select("id,name,slug").eq("status", "active").order("name")
     ]);
     if (usersResult.error) return response({ error: "Could not read Supabase Auth users: " + usersResult.error.message }, 400);
     if (membershipsResult.error) return response({ error: "Could not read organization memberships: " + membershipsResult.error.message }, 400);
-    if (adminsResult.error) return response({ error: "Could not read administrator assignments: " + adminsResult.error.message }, 400);
     if (organizationsResult.error) return response({ error: "Could not read organizations: " + organizationsResult.error.message }, 400);
 
-    const platformAdmins = new Set((adminsResult.data || []).map((row) => row.user_id));
     const membershipsByUser = new Map<string, typeof membershipsResult.data>();
     for (const membership of membershipsResult.data || []) {
       const existing = membershipsByUser.get(membership.user_id) || [];
@@ -49,7 +47,7 @@ Deno.serve(async (req) => {
     }
     const organizationNames = new Map((organizationsResult.data || []).map((org) => [org.id, org.name]));
     const users = (usersResult.data.users || [])
-      .filter((user) => !platformAdmins.has(user.id))
+      .filter((user) => (user.email || "").trim().toLowerCase() !== superAdminEmail)
       .map((user) => {
         const memberships = membershipsByUser.get(user.id) || [];
         const current = memberships[0];
@@ -76,13 +74,9 @@ Deno.serve(async (req) => {
   }
   if (userId === authData.user.id) return response({ error: "A Super Admin cannot assign a staff role to their own account." }, 400);
 
-  const { data: existingAdmin, error: existingAdminError } = await adminClient.from("system_admins")
-    .select("user_id").eq("user_id", userId).maybeSingle();
-  if (existingAdminError) return response({ error: existingAdminError.message }, 400);
-  if (existingAdmin) return response({ error: "This account is a platform administrator and cannot be assigned as staff." }, 400);
-
   const { data: targetUser, error: targetError } = await adminClient.auth.admin.getUserById(userId);
   if (targetError || !targetUser.user) return response({ error: "Selected Auth user was not found." }, 404);
+  if ((targetUser.user.email || "").trim().toLowerCase() === superAdminEmail) return response({ error: "The platform administrator account cannot be assigned as staff." }, 400);
   const { data: priorMemberships, error: priorError } = await adminClient.from("organization_members")
     .select("id,status").eq("user_id", userId).in("status", ["active", "invited"]);
   if (priorError) return response({ error: priorError.message }, 400);
