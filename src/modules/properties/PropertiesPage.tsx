@@ -26,11 +26,11 @@ type PropertyForm = {
 };
 
 const emptyForm: PropertyForm = {
-  name: "Gokul PG", phone: "", email: "", address: "", city: "", state: "", pincode: ""
+  name: "", phone: "", email: "", address: "", city: "", state: "", pincode: ""
 };
 
 export function PropertiesPage() {
-  const { organizationId, role } = useAuth();
+  const { organizationId, role, refreshOrganizationName } = useAuth();
   const isOwner = role === "owner";
   const [property, setProperty] = useState<PropertyProfile | null>(null);
   const [form, setForm] = useState<PropertyForm>(emptyForm);
@@ -43,7 +43,7 @@ export function PropertiesPage() {
   const load = useCallback(async () => {
     if (!supabase || !organizationId) {
       setProperty(null);
-      setError("Your account is not linked to the Gokul PG organization.");
+      setError("Your account is not linked to an organization.");
       setLoading(false);
       return;
     }
@@ -71,7 +71,7 @@ export function PropertiesPage() {
         });
       } else {
         setProperty(null);
-        setError("Gokul PG property could not be found.");
+        setError("The property profile could not be found.");
       }
     }
     setLoading(false);
@@ -102,7 +102,8 @@ export function PropertiesPage() {
       const updated = data as PropertyProfile;
       setProperty(updated);
       setEditing(false);
-      setSuccess("Property details updated. The organization profile is now the canonical source for the workspace.");
+      await refreshOrganizationName();
+      setSuccess("Property details updated. The new property name is now applied across the workspace.");
     }
     setSaving(false);
   };
@@ -112,8 +113,8 @@ export function PropertiesPage() {
     const nextStatus = property.status === "active" ? "inactive" : "active";
     const confirmed = window.confirm(
       nextStatus === "inactive"
-        ? "Deactivate Gokul PG? Staff access to operational records will be paused. Existing resident, rent and payment history will not be deleted. You can reactivate it later."
-        : "Reactivate Gokul PG? Owner and Manager access to operational records will be restored."
+        ? "Deactivate this property? Staff access to operational records will be paused. Existing resident, rent and payment history will not be deleted. You can reactivate it later."
+        : "Reactivate this property? Owner and Manager access to operational records will be restored."
     );
     if (!confirmed) return;
     setSaving(true);
@@ -135,7 +136,8 @@ export function PropertiesPage() {
     } else {
       const updated = data as PropertyProfile;
       setProperty(updated);
-      setSuccess(nextStatus === "inactive" ? "Gokul PG has been deactivated." : "Gokul PG has been reactivated.");
+      await refreshOrganizationName();
+      setSuccess(nextStatus === "inactive" ? "The property has been deactivated." : "The property has been reactivated.");
     }
     setSaving(false);
   };
@@ -147,9 +149,9 @@ export function PropertiesPage() {
     <section className="module-page">
       <div className="page-heading">
         <div>
-          <div className="eyebrow">GOKUL PG / WORKSPACE</div>
+          <div className="eyebrow">{(property?.name || "PROPERTY").toUpperCase()} / WORKSPACE</div>
           <h1>Property</h1>
-          <p>Manage the details used across your Gokul PG workspace.</p>
+          <p>Manage the details used across your property workspace.</p>
         </div>
         <button className="secondary-button" onClick={() => void load()} disabled={loading || saving}>
           <RefreshCw size={14} /> {loading ? "Refreshing…" : "Refresh"}
@@ -159,7 +161,7 @@ export function PropertiesPage() {
       {error && <div className="module-alert" role="alert">{error}</div>}
       {success && <div className="module-success" role="status">{success}</div>}
 
-      {loading ? <div className="module-loading">Loading Gokul PG…</div> : property ? (
+      {loading ? <div className="module-loading">Loading property…</div> : property ? (
         <>
           <button type="button" className="property-card property-card-single property-card-interactive"
             onClick={() => { if (isOwner) { setEditing(value => !value); setSuccess(""); } }}
@@ -179,7 +181,7 @@ export function PropertiesPage() {
           {editing && isOwner && (
             <form className="module-form-card property-edit-form" onSubmit={save}>
               <div className="module-form-heading">
-                <div><h2>Edit property details</h2><p>These details are stored on the Gokul PG organization profile.</p></div>
+                <div><h2>Edit property details</h2><p>These details are used across your workspace.</p></div>
                 <button type="button" className="secondary-button" onClick={() => setEditing(false)}><X size={14} /> Close</button>
               </div>
               <div className="module-form-grid">
@@ -210,7 +212,7 @@ export function PropertiesPage() {
           {!isOwner && <p className="module-footnote">Only an Owner can edit property details or change its active status.</p>}
         </>
       ) : (
-        <div className="module-empty"><div className="module-empty-icon"><Building2 size={25} /></div><h2>Gokul PG property unavailable</h2><p>Ask the system administrator to check the organization setup.</p></div>
+        <div className="module-empty"><div className="module-empty-icon"><Building2 size={25} /></div><h2>Property unavailable</h2><p>Ask the system administrator to check the property setup.</p></div>
       )}
     </section>
   );
