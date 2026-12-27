@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { LogOut, ShieldCheck, UserCheck, RefreshCw, Building2 } from "lucide-react";
+import { LogOut, ShieldCheck, UserCheck, RefreshCw, Building2, UserMinus } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 
@@ -13,6 +13,7 @@ export function AdminConsolePage() {
   const [selectedRole, setSelectedRole] = useState<StaffRole>("owner");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [removingUser, setRemovingUser] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -54,6 +55,19 @@ export function AdminConsolePage() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to assign this staff role.");
     } finally { setSaving(false); }
+  }
+
+  async function handleRemove(item: AuthUser) {
+    const role = item.assignedRole;
+    if (!role || !window.confirm(`Remove ${item.email} from the ${role} role? They will lose staff dashboard access immediately.`)) return;
+    setRemovingUser(item.id); setError(""); setMessage("");
+    try {
+      const result = await callAdmin("remove_role", { userId: item.id });
+      setMessage(result.message || `${item.email} no longer has a staff role.`);
+      await loadData();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to remove this staff role.");
+    } finally { setRemovingUser(""); }
   }
 
   const chosenUser = users.find((item) => item.id === selectedUser);
@@ -98,13 +112,15 @@ export function AdminConsolePage() {
           <div className="admin-staff-groups">
             <div className="admin-staff-group">
               <div className="admin-staff-group-title"><strong>Owners</strong><span>{owners.length}</span></div>
-              {owners.length ? owners.map((item) => <div className="admin-staff-user" key={item.id}><span className="admin-staff-avatar">O</span><div><strong>{item.fullName || item.email}</strong>{item.fullName && <small>{item.email}</small>}</div><span className="admin-staff-role">Owner</span></div>) : <p className="admin-staff-empty">No owners assigned yet.</p>}
+              {owners.length ? owners.map((item) => <div className="admin-staff-user" key={item.id}><span className="admin-staff-avatar">O</span><div><strong>{item.fullName || item.email}</strong>{item.fullName && <small>{item.email}</small>}</div><span className="admin-staff-role">Owner</span><button type="button" className="admin-staff-remove" onClick={() => void handleRemove(item)} disabled={!!removingUser} aria-label={`Remove ${item.email} as Owner`}>{removingUser === item.id ? "Removing…" : <><UserMinus size={13}/> Remove</>}</button></div>) : <p className="admin-staff-empty">No owners assigned yet.</p>}
             </div>
             <div className="admin-staff-group">
               <div className="admin-staff-group-title"><strong>Managers</strong><span>{managers.length}</span></div>
-              {managers.length ? managers.map((item) => <div className="admin-staff-user" key={item.id}><span className="admin-staff-avatar manager">M</span><div><strong>{item.fullName || item.email}</strong>{item.fullName && <small>{item.email}</small>}</div><span className="admin-staff-role manager">Manager</span></div>) : <p className="admin-staff-empty">No managers assigned yet.</p>}
+              {managers.length ? managers.map((item) => <div className="admin-staff-user" key={item.id}><span className="admin-staff-avatar manager">M</span><div><strong>{item.fullName || item.email}</strong>{item.fullName && <small>{item.email}</small>}</div><span className="admin-staff-role manager">Manager</span><button type="button" className="admin-staff-remove" onClick={() => void handleRemove(item)} disabled={!!removingUser} aria-label={`Remove ${item.email} as Manager`}>{removingUser === item.id ? "Removing…" : <><UserMinus size={13}/> Remove</>}</button></div>) : <p className="admin-staff-empty">No managers assigned yet.</p>}
             </div>
           </div>
+          {error && <div className="login-alert" role="alert">{error}</div>}
+          {message && <div className="admin-console-success">{message}</div>}
         </section>
         <p className="admin-console-note"><Building2 size={15}/> You can assign any number of different registered users as Owners or Managers. Each individual account can hold one active staff role at a time.</p>
       </section>
