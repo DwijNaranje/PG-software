@@ -17,8 +17,9 @@ export function LoginPage({ adminOnly = false }: { adminOnly?: boolean }) {
 
   if (!authLoading && user && role) {
     if (adminOnly && role !== "super_admin") return <Navigate to="/login" replace />;
+    if (!adminOnly && role === "super_admin") return <Navigate to="/admin/console" replace />;
     if (!adminOnly && role === "super_admin") return <Navigate to={ADMIN_LOGIN_PATH} replace />;
-    return <Navigate to={(location.state as { from?: string } | null)?.from || "/dashboard"} replace />;
+    return <Navigate to={role === "super_admin" ? "/admin/console" : (location.state as { from?: string } | null)?.from || "/dashboard"} replace />;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
