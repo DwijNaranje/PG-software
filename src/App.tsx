@@ -4,6 +4,7 @@ import { RequireAuth } from "./components/auth/RequireAuth";
 import { AppShell } from "./components/layout/AppShell";
 import { DashboardPage } from "./modules/dashboard/DashboardPage";
 import { PropertiesPage } from "./modules/properties/PropertiesPage";
+import { RoomsPage } from "./modules/rooms/RoomsPage";
 import { PlaceholderPage } from "./components/common/PlaceholderPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PublicHomePage } from "./pages/PublicHomePage";
@@ -24,7 +25,7 @@ export default function App() {
           <Route element={<AppShell />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/properties" element={<PropertiesPage />} />
-            <Route path="/rooms" element={<PlaceholderPage title="Rooms & beds" description="Manage floors, rooms, bed inventory and availability." />} />
+            <Route path="/rooms" element={<RoomsPage />} />
             <Route path="/residents" element={<PlaceholderPage title="Residents" description="Resident profiles, onboarding, documents and stay history." />} />
             <Route path="/rent" element={<PlaceholderPage title="Rent & payments" description="Monthly invoices, manual collections and payment history." />} />
             <Route path="/notices" element={<PlaceholderPage title="Leaving notices" description="Track notice dates, expected vacancies and resident checkouts." />} />
