@@ -122,6 +122,38 @@ Deno.serve(async (req) => {
     return response({ users, organization: gokulOrganization });
   }
 
+  if (body.action === "remove_role") {
+    const userId = typeof body.userId === "string" ? body.userId : "";
+    if (!userId) return response({ error: "Select a staff account to remove." }, 400);
+    if (userId === authData.user.id) return response({ error: "The Super Admin account cannot be removed from staff roles here." }, 400);
+    const { data: targetUser, error: targetError } = await adminClient.auth.admin.getUserById(userId);
+    if (targetError || !targetUser.user) return response({ error: "Selected Auth user was not found." }, 404);
+    if ((targetUser.user.email || "").trim().toLowerCase() === superAdminEmail) {
+      return response({ error: "The platform administrator account cannot be removed as staff." }, 400);
+    }
+    const { data: memberships, error: membershipsError } = await adminClient.from("organization_members")
+      .select("id,role").eq("user_id", userId).in("status", ["active", "invited"]);
+    if (membershipsError) return response({ error: "Could not find this user's staff role: " + membershipsError.message }, 400);
+    if (!memberships?.length) return response({ error: "This user does not have an active staff role." }, 404);
+    if (memberships.some((membership) => membership.role === "owner")) {
+      const { count, error: ownerCountError } = await adminClient.from("organization_members")
+        .select("id", { count: "exact", head: true }).eq("role", "owner").eq("status", "active");
+      if (ownerCountError) return response({ error: "Could not verify active Owner count: " + ownerCountError.message }, 400);
+      const removingActiveOwner = memberships.some((membership) => membership.role === "owner");
+      if (removingActiveOwner && (count || 0) <= 1) {
+        return response({ error: "Assign another Owner before removing the last active Owner." }, 409);
+      }
+    }
+    const ids = memberships.map((membership) => membership.id);
+    const { error: deleteError } = await adminClient.from("organization_members").delete().in("id", ids);
+    if (deleteError) return response({ error: "Could not remove staff role: " + deleteError.message }, 400);
+    return response({
+      success: true,
+      message: (targetUser.user.email || "Selected user") + " has been removed from the " + memberships.map((membership) => membership.role).join(" and ") + " role. Their Auth account and password were not deleted.",
+      userId
+    });
+  }
+
   if (body.action !== "assign_role") return response({ error: "Unsupported administrator action." }, 400);
   const userId = typeof body.userId === "string" ? body.userId : "";
   const role = body.role;
