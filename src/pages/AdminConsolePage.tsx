@@ -3,7 +3,7 @@ import { LogOut, ShieldCheck, UserCheck, RefreshCw, Building2 } from "lucide-rea
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 
-type AuthUser = { id: string; email: string; fullName: string };
+type AuthUser = { id: string; email: string; fullName: string; assignedRole?: string; organizationId?: string; organizationName?: string; hasMultipleMemberships?: boolean };
 type Organization = { id: string; name: string; slug: string };
 type StaffRole = "owner" | "manager";
 
@@ -72,15 +72,15 @@ export function AdminConsolePage() {
       <section className="admin-console-content">
         <div className="admin-console-heading"><span><ShieldCheck size={15}/> RESTRICTED ADMINISTRATOR ACCESS</span><h1>Assign staff roles</h1><p>Choose an existing Supabase Auth user, assign Owner or Manager, and link them to an organization. User details and passwords are managed in Supabase Authentication, not entered again here.</p></div>
         <div className="admin-console-card">
-          <div className="admin-console-card-title"><div className="admin-console-icon"><UserCheck size={20}/></div><div><h2>Assign an existing user</h2><p>Only Auth users without an existing staff role are listed.</p></div><button type="button" className="admin-refresh-button" onClick={() => void loadData()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
+          <div className="admin-console-card-title"><div className="admin-console-icon"><UserCheck size={20}/></div><div><h2>Assign an existing user</h2><p>Users are fetched from Auth, including accounts that already have a staff role.</p></div><button type="button" className="admin-refresh-button" onClick={() => void loadData()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
           {loading ? <div className="admin-console-hint">Loading users from Supabase Authentication…</div> : (
             <form onSubmit={handleAssign} className="admin-console-form">
               <label htmlFor="auth-user">Registered Auth user</label>
               <select id="auth-user" value={selectedUser} onChange={e=>setSelectedUser(e.target.value)} required disabled={users.length===0}>
                 <option value="">Select a registered user</option>
-                {users.map(item=><option key={item.id} value={item.id}>{item.fullName ? item.fullName + " — " : ""}{item.email}</option>)}
+                {users.map(item=><option key={item.id} value={item.id}>{item.fullName ? item.fullName + " — " : ""}{item.email}{item.assignedRole ? " · Current: " + item.assignedRole + (item.organizationName ? " (" + item.organizationName + ")" : "") : " · Unassigned"}</option>)}
               </select>
-              {chosenUser && <p className="admin-console-hint">Selected from Authentication: {chosenUser.email}{chosenUser.fullName ? " · " + chosenUser.fullName : ""}</p>}
+              {chosenUser && <p className="admin-console-hint">Selected from Authentication: {chosenUser.email}{chosenUser.assignedRole ? " · Currently assigned: " + chosenUser.assignedRole + (chosenUser.organizationName ? " · " + chosenUser.organizationName : "") : " · No staff role assigned"}{chosenUser.hasMultipleMemberships ? " · Warning: duplicate memberships need cleanup" : ""}</p>}
               <label htmlFor="staff-role">Assign role</label>
               <select id="staff-role" value={selectedRole} onChange={e=>setSelectedRole(e.target.value as StaffRole)}>
                 <option value="owner">Owner</option><option value="manager">Manager</option>
@@ -90,8 +90,8 @@ export function AdminConsolePage() {
                 <option value="">Select organization</option>
                 {organizations.map(org=><option key={org.id} value={org.id}>{org.name}</option>)}
               </select>
-              {!error && users.length===0 && <p className="admin-console-hint">No unassigned Auth users found. Add the user under Supabase → Authentication → Users, then refresh this list. Users already assigned a staff role are intentionally hidden.</p>}
-              {!error && organizations.length===0 && <p className="admin-console-hint">No organization exists yet. Assign the first Owner without selecting an organization; the system will initialize the default Gokul PG organization. Managers can be assigned after that.</p>}
+              {!error && users.length===0 && <p className="admin-console-hint">No registered Auth users were returned. Check that this deployment uses the same Supabase project where you created the accounts.</p>}
+              {!error && organizations.length===0 && <p className="admin-console-hint">No active organization exists yet. Assign the first Owner without selecting an organization; the system will initialize the default Gokul PG organization. Managers can be assigned after that.</p>}
               {error && <div className="login-alert" role="alert">{error}</div>}
               {message && <div className="admin-console-success">{message}</div>}
               <button className="admin-console-submit" type="submit" disabled={saving || !selectedUser || users.length===0 || (selectedRole === "manager" && (!organizationId || organizations.length===0))}><UserCheck size={17}/>{saving ? "Assigning role…" : "Assign " + selectedRole}</button>
