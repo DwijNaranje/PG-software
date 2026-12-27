@@ -113,3 +113,37 @@
 .login-home-link{display:inline-block;margin-top:18px;font-size:10px;color:#50769b;font-weight:700}
 @media(max-width:850px){.public-home-hero{grid-template-columns:1fr;padding-top:48px;gap:20px}.public-home-copy{max-width:650px}.public-home-visual{min-height:350px}.home-visual-window{height:290px}.public-home-visual:before{width:340px;height:340px;right:20%}}
 @media(max-width:520px){.public-home-nav{height:70px;padding:0 19px}.public-home-hero{padding:42px 20px 45px;min-height:auto}.public-home-copy h1{font-size:42px;letter-spacing:-1.8px}.public-home-copy>p{font-size:13px}.public-home-visual{min-height:265px}.home-visual-window{height:230px}.home-window-content{padding:16px}.home-window-cards i{height:45px}.home-window-chart{height:75px}.home-float-card{bottom:5px;left:0}.public-home-footer{padding:10px 20px 22px}}
+
+/* Minimal Super Admin-only staff provisioning portal */
+.admin-console{min-height:100vh;background:#f5f7fb;color:#20334b}
+.admin-console-header{height:76px;background:#fff;border-bottom:1px solid #e6ebf2;padding:0 max(24px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between}
+.admin-console-brand{display:flex;align-items:center;gap:11px}
+.admin-console-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#204e7d;color:#fff;font-weight:800;font-size:20px}
+.admin-console-brand div{display:flex;flex-direction:column;gap:3px}
+.admin-console-brand strong{font-size:15px}
+.admin-console-brand small{font-size:9px;letter-spacing:1px;color:#8795a7;font-weight:800}
+.admin-console-account{display:flex;align-items:center;gap:18px;font-size:11px;color:#73839a}
+.admin-console-account button{display:flex;align-items:center;gap:7px;border:1px solid #e2e8f0;background:#fff;border-radius:8px;padding:9px 12px;color:#405a76;font-size:11px;font-weight:700}
+.admin-console-content{max-width:920px;margin:0 auto;padding:54px 24px 30px}
+.admin-console-heading>span{display:flex;align-items:center;gap:7px;color:#6684a3;font-size:10px;font-weight:800;letter-spacing:1.1px}
+.admin-console-heading h1{font-size:34px;letter-spacing:-1px;margin:14px 0 9px;color:#1e324b}
+.admin-console-heading p{max-width:680px;color:#7c8b9d;font-size:13px;line-height:1.7;margin:0 0 28px}
+.admin-console-card{background:#fff;border:1px solid #e5ebf2;border-radius:15px;padding:26px;box-shadow:0 12px 35px #263d5709;max-width:650px}
+.admin-console-card-title{display:flex;gap:13px;align-items:center;margin-bottom:23px}
+.admin-console-icon{width:42px;height:42px;border-radius:11px;background:#edf3fa;color:#2d6598;display:grid;place-items:center}
+.admin-console-card-title h2{font-size:17px;margin:0 0 4px}
+.admin-console-card-title p{font-size:11px;color:#8a98a9;margin:0}
+.admin-console-form{display:flex;flex-direction:column;gap:10px}
+.admin-console-form>label{font-size:11px;color:#455a73;font-weight:750;margin-top:5px}
+.admin-console-form input,.admin-console-form select{width:100%;height:45px;border:1px solid #dfe6ee;border-radius:8px;padding:0 13px;background:#fff;color:#273c55;font:inherit;font-size:12px;outline:none}
+.admin-console-form input:focus,.admin-console-form select:focus{border-color:#7da4ca;box-shadow:0 0 0 3px #eaf2fa}
+.admin-role-options{display:flex;gap:10px;margin:2px 0 8px}
+.admin-role-options button{display:flex;align-items:center;gap:8px;padding:11px 16px;border:1px solid #dfe6ee;background:#fff;border-radius:8px;color:#64758a;font-size:12px;font-weight:700}
+.admin-role-options button.selected{border-color:#6e96bd;background:#eff5fb;color:#24547f}
+.admin-console-submit{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:12px;height:46px;border:0;border-radius:8px;background:#214e7e;color:#fff;font-size:12px;font-weight:800}
+.admin-console-submit:disabled{opacity:.5;cursor:not-allowed}
+.admin-console-success{padding:12px;border:1px solid #cde8d8;background:#f0faf4;color:#247044;border-radius:8px;font-size:12px}
+.admin-console-hint,.admin-console-note{font-size:11px;color:#8492a3;line-height:1.6}
+.admin-console-note{display:flex;align-items:center;gap:8px;margin-top:18px}
+.admin-console-footer{text-align:center;color:#a0aab7;font-size:10px;padding:28px 15px 35px}
+@media(max-width:600px){.admin-console-header{padding:0 17px}.admin-console-account>span{display:none}.admin-console-content{padding:38px 17px}.admin-console-heading h1{font-size:28px}.admin-console-card{padding:20px 16px}}
