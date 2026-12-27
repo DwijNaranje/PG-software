@@ -29,15 +29,63 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return response({ error: "Invalid request body." }, 400); }
 
+  const getGokulPgOrganization = async () => {
+    const bySlug = await adminClient.from("organizations")
+      .select("id,name,slug").eq("slug", "gokul-pg").maybeSingle();
+    if (bySlug.error) throw new Error("Could not find Gokul PG organization: " + bySlug.error.message);
+    if (bySlug.data) {
+      if (bySlug.data.name !== "Gokul PG") {
+        const renamed = await adminClient.from("organizations").update({ name: "Gokul PG" }).eq("id", bySlug.data.id);
+        if (renamed.error) throw new Error("Could not standardize organization name: " + renamed.error.message);
+      }
+      return { ...bySlug.data, name: "Gokul PG", slug: "gokul-pg" };
+    }
+
+    const byName = await adminClient.from("organizations")
+      .select("id,name,slug").eq("name", "Gokul PG").order("created_at").limit(1).maybeSingle();
+    if (byName.error) throw new Error("Could not find Gokul PG organization: " + byName.error.message);
+    if (byName.data) {
+      const normalized = await adminClient.from("organizations")
+        .update({ name: "Gokul PG", slug: "gokul-pg", status: "active" }).eq("id", byName.data.id)
+        .select("id,name,slug").single();
+      if (normalized.error) throw new Error("Could not standardize organization: " + normalized.error.message);
+      return normalized.data;
+    }
+
+    const existing = await adminClient.from("organizations")
+      .select("id,name,slug").eq("status", "active").order("created_at").limit(1).maybeSingle();
+    if (existing.error) throw new Error("Could not inspect existing organizations: " + existing.error.message);
+    if (existing.data) {
+      const normalized = await adminClient.from("organizations")
+        .update({ name: "Gokul PG", slug: "gokul-pg" }).eq("id", existing.data.id)
+        .select("id,name,slug").single();
+      if (normalized.error) throw new Error("Could not convert the existing organization to Gokul PG: " + normalized.error.message);
+      return normalized.data;
+    }
+
+    const created = await adminClient.from("organizations")
+      .insert({ name: "Gokul PG", slug: "gokul-pg", status: "active" })
+      .select("id,name,slug").single();
+    if (created.error) throw new Error("Could not create Gokul PG organization: " + created.error.message);
+    const settings = await adminClient.from("organization_settings")
+      .insert({ organization_id: created.data.id });
+    if (settings.error) {
+      await adminClient.from("organizations").delete().eq("id", created.data.id);
+      throw new Error("Could not create Gokul PG settings: " + settings.error.message);
+    }
+    return created.data;
+  };
+
   if (body.action === "list_assignable_users") {
-    const [usersResult, membershipsResult, organizationsResult] = await Promise.all([
+    const [usersResult, membershipsResult] = await Promise.all([
       adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-      adminClient.from("organization_members").select("id,user_id,organization_id,role,status").in("status", ["active", "invited"]),
-      adminClient.from("organizations").select("id,name,slug").eq("status", "active").order("name")
+      adminClient.from("organization_members").select("id,user_id,organization_id,role,status").in("status", ["active", "invited"])
     ]);
     if (usersResult.error) return response({ error: "Could not read Supabase Auth users: " + usersResult.error.message }, 400);
     if (membershipsResult.error) return response({ error: "Could not read organization memberships: " + membershipsResult.error.message }, 400);
-    if (organizationsResult.error) return response({ error: "Could not read organizations: " + organizationsResult.error.message }, 400);
+    let gokulOrganization;
+    try { gokulOrganization = await getGokulPgOrganization(); }
+    catch (error) { return response({ error: error instanceof Error ? error.message : "Could not initialize Gokul PG." }, 400); }
 
     const membershipsByUser = new Map<string, typeof membershipsResult.data>();
     for (const membership of membershipsResult.data || []) {
@@ -45,7 +93,7 @@ Deno.serve(async (req) => {
       existing.push(membership);
       membershipsByUser.set(membership.user_id, existing);
     }
-    const organizationNames = new Map((organizationsResult.data || []).map((org) => [org.id, org.name]));
+    const organizationNames = new Map([[gokulOrganization.id, "Gokul PG"]]);
     const users = (usersResult.data.users || [])
       .filter((user) => (user.email || "").trim().toLowerCase() !== superAdminEmail)
       .map((user) => {
@@ -62,16 +110,16 @@ Deno.serve(async (req) => {
         };
       })
       .filter((user) => user.email);
-    return response({ users, organizations: organizationsResult.data || [] });
+    return response({ users, organization: gokulOrganization });
   }
 
   if (body.action !== "assign_role") return response({ error: "Unsupported administrator action." }, 400);
   const userId = typeof body.userId === "string" ? body.userId : "";
-  let organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
   const role = body.role;
-  if (!userId || (role !== "owner" && role !== "manager") || (role === "manager" && !organizationId)) {
-    return response({ error: "Select a registered user and a role. Managers must also be assigned to an existing organization." }, 400);
+  if (!userId || (role !== "owner" && role !== "manager")) {
+    return response({ error: "Select a registered Auth user and choose Owner or Manager." }, 400);
   }
+  let organizationId = "";
   if (userId === authData.user.id) return response({ error: "A Super Admin cannot assign a staff role to their own account." }, 400);
 
   const { data: targetUser, error: targetError } = await adminClient.auth.admin.getUserById(userId);
@@ -84,33 +132,10 @@ Deno.serve(async (req) => {
     return response({ error: "This user has multiple active or invited memberships. Clean up duplicate memberships before assigning a single role." }, 409);
   }
 
-  let createdOrganizationId: string | null = null;
-  if (role === "owner" && !organizationId) {
-    const { data: existingOrganizations, error: listOrgError } = await adminClient.from("organizations")
-      .select("id,name").eq("status", "active").order("created_at").limit(1);
-    if (listOrgError) return response({ error: "Could not check existing organizations: " + listOrgError.message }, 400);
-    if (existingOrganizations?.[0]) {
-      organizationId = existingOrganizations[0].id;
-    } else {
-      const { data: organization, error: createOrgError } = await adminClient.from("organizations")
-        .insert({ name: "Gokul PG", slug: "gokul-pg" }).select("id").single();
-      if (createOrgError || !organization) return response({ error: "Could not initialize the first organization: " + (createOrgError?.message || "unknown database error") }, 400);
-      organizationId = organization.id;
-      createdOrganizationId = organization.id;
-      const { error: settingsError } = await adminClient.from("organization_settings").insert({ organization_id: organizationId });
-      if (settingsError) {
-        await adminClient.from("organizations").delete().eq("id", organizationId);
-        return response({ error: "Could not create organization settings: " + settingsError.message }, 400);
-      }
-    }
-  }
-
-  const { data: org, error: orgError } = await adminClient.from("organizations")
-    .select("id").eq("id", organizationId).eq("status", "active").maybeSingle();
-  if (orgError || !org) {
-    if (createdOrganizationId) await adminClient.from("organizations").delete().eq("id", createdOrganizationId);
-    return response({ error: "Selected organization was not found or is inactive." }, 400);
-  }
+  let org;
+  try { org = await getGokulPgOrganization(); }
+  catch (error) { return response({ error: error instanceof Error ? error.message : "Could not initialize Gokul PG." }, 400); }
+  organizationId = org.id;
 
   const fullName = String(targetUser.user.user_metadata?.full_name || targetUser.user.user_metadata?.name || "");
   const { error: profileError } = await adminClient.from("profiles")
@@ -133,6 +158,6 @@ Deno.serve(async (req) => {
   return response({
     success: true,
     message: (targetUser.user.email || "Selected user") + " is now assigned as " + role + ".",
-    userId, organizationId, role, organizationCreated: Boolean(createdOrganizationId)
+    userId, organizationId, role, organization: "Gokul PG"
   });
 });
