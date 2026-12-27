@@ -8,6 +8,7 @@ type AuthState = {
   user: User | null;
   role: StaffRole | null;
   organizationId: string | null;
+  organizationName: string | null;
   loading: boolean;
   accessError: string | null;
   signOut: () => Promise<void>;
@@ -45,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [role, setRole] = useState<StaffRole | null>(null);
   const [organizationId, setOrganizationId] = useState<string | null>(null);
+  const [organizationName, setOrganizationName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [accessError, setAccessError] = useState<string | null>(null);
 
@@ -61,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(nextSession);
       setRole(null);
       setOrganizationId(null);
+      setOrganizationName(null);
       setAccessError(null);
       if (!nextSession?.user) {
         setLoading(false);
@@ -72,6 +75,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (mounted) {
           setRole(access.role);
           setOrganizationId(access.organizationId);
+        }
+        if (access.organizationId && supabase) {
+          const { data: propertyData } = await supabase.rpc("get_gokul_pg_property", { p_organization_id: access.organizationId });
+          const propertyRow = Array.isArray(propertyData) ? propertyData[0] : propertyData;
+          if (mounted && propertyRow?.name) setOrganizationName(String(propertyRow.name));
         }
       } catch (error) {
         if (mounted) setAccessError(error instanceof Error ? error.message : "Unable to verify account access.");
@@ -95,6 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user: session?.user ?? null,
     role,
     organizationId,
+    organizationName,
     loading,
     accessError,
     signOut: async () => {
@@ -103,9 +112,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
       setRole(null);
       setOrganizationId(null);
+      setOrganizationName(null);
       setAccessError(null);
     }
-  }), [session, role, organizationId, loading, accessError]);
+  }), [session, role, organizationId, organizationName, loading, accessError]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
