@@ -112,3 +112,28 @@ do update set role = 'manager', status = 'active', joined_at = now();
 The login page verifies Super Admin membership in `system_admins`, and Owner/Manager access in `organization_members`. Do not assign roles through editable user metadata. The browser cannot create or promote Super Admin accounts. A user without an active staff role will be denied access. Keep the Supabase service-role key private and never add it to frontend environment variables.
 
 Current role-based login and session protection are implemented. The existing operational dashboard modules are still a shared foundation and need their own role-specific features/permissions as those modules are built.
+
+
+## Super Admin staff provisioning portal
+
+The Super Admin is restricted to one purpose: creating Owner and Manager accounts. Super Admin users are redirected to `/admin/console` and are blocked from the operational dashboards. Owners and Managers continue to use `/login`.
+
+The provisioning form calls the server-side Supabase Edge Function `admin-provision-staff`. The function verifies the caller's active `system_admins` record before using the server-side Auth Admin API:
+- Owner: creates an Auth user, organization, organization settings, and active Owner membership.
+- Manager: creates an Auth user and active Manager membership in the selected existing organization.
+- Email is confirmed at creation time (no verification email is required).
+- The function accepts only `owner` and `manager`; it cannot create another Super Admin.
+
+### Deploy the Edge Function
+
+From the repository root, link the Supabase project and deploy the function:
+
+```bash
+supabase login
+supabase link --project-ref YOUR_SUPABASE_PROJECT_REF
+supabase functions deploy admin-provision-staff
+```
+
+The function uses Supabase's server-provided `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` environment variables. Never expose the service-role key in Vite variables, GitHub client code, or the browser.
+
+Before using the portal, apply the database migrations and ensure the Super Admin account has an active row in `public.system_admins`. Then sign in at `/admin`; successful Super Admin sign-in opens `/admin/console`.
