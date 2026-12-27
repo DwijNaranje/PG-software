@@ -38,9 +38,11 @@ export function AdminConsolePage() {
       const data = await callAdmin("list_assignable_users");
       setUsers(data.users || []);
       setOrganizations(data.organizations || []);
+      setError("");
       setSelectedUser((current: string) => data.users?.some((item: AuthUser) => item.id === current) ? current : (data.users?.[0]?.id || ""));
       setOrganizationId((current: string) => data.organizations?.some((item: Organization) => item.id === current) ? current : (data.organizations?.[0]?.id || ""));
     } catch (e) {
+      setUsers([]); setOrganizations([]);
       setError(e instanceof Error ? e.message : "Unable to load Auth users and organizations.");
     } finally { setLoading(false); }
   }, [callAdmin]);
@@ -88,14 +90,14 @@ export function AdminConsolePage() {
                 <option value="">Select organization</option>
                 {organizations.map(org=><option key={org.id} value={org.id}>{org.name}</option>)}
               </select>
-              {users.length===0 && <p className="admin-console-hint">No unassigned Auth users found. Add the user under Supabase → Authentication → Users, then refresh this list. Users already assigned a staff role are intentionally hidden.</p>}
-              {organizations.length===0 && <p className="admin-console-hint">No active organization exists yet. Create the organization in the application database before assigning staff.</p>}
+              {!error && users.length===0 && <p className="admin-console-hint">No unassigned Auth users found. Add the user under Supabase → Authentication → Users, then refresh this list. Users already assigned a staff role are intentionally hidden.</p>}
+              {!error && organizations.length===0 && <p className="admin-console-hint">No organization exists yet. Assign the first Owner without selecting an organization; the system will initialize the default Gokul PG organization. Managers can be assigned after that.</p>}
               {error && <div className="login-alert" role="alert">{error}</div>}
               {message && <div className="admin-console-success">{message}</div>}
-              <button className="admin-console-submit" type="submit" disabled={saving || !selectedUser || !organizationId || users.length===0 || organizations.length===0}><UserCheck size={17}/>{saving ? "Assigning role…" : "Assign " + selectedRole}</button>
+              <button className="admin-console-submit" type="submit" disabled={saving || !selectedUser || users.length===0 || (selectedRole === "manager" && (!organizationId || organizations.length===0))}><UserCheck size={17}/>{saving ? "Assigning role…" : "Assign " + selectedRole}</button>
             </form>
           )}
-          {!loading && error && users.length===0 && <div className="login-alert" role="alert">{error}</div>}
+          {!loading && error && <div className="login-alert" role="alert">{error}</div>}
           {!loading && message && <div className="admin-console-success">{message}</div>}
         </div>
         <p className="admin-console-note"><Building2 size={15}/> Once assigned, the user can sign in through the standard staff login page. An account can have only one active staff role.</p>
