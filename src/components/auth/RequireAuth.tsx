@@ -19,5 +19,6 @@ export function RequireAuth() {
       </div>
     </main>
   );
+  if (role === "super_admin") return <Navigate to="/admin/console" replace />;
   return <Outlet />;
 }
