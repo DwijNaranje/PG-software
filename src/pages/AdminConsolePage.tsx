@@ -4,16 +4,13 @@ import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 
 type AuthUser = { id: string; email: string; fullName: string; assignedRole?: string; organizationId?: string; organizationName?: string; hasMultipleMemberships?: boolean };
-type Organization = { id: string; name: string; slug: string };
 type StaffRole = "owner" | "manager";
 
 export function AdminConsolePage() {
   const { user, signOut } = useAuth();
   const [users, setUsers] = useState<AuthUser[]>([]);
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [selectedUser, setSelectedUser] = useState("");
   const [selectedRole, setSelectedRole] = useState<StaffRole>("owner");
-  const [organizationId, setOrganizationId] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -37,12 +34,10 @@ export function AdminConsolePage() {
     try {
       const data = await callAdmin("list_assignable_users");
       setUsers(data.users || []);
-      setOrganizations(data.organizations || []);
       setError("");
       setSelectedUser((current: string) => data.users?.some((item: AuthUser) => item.id === current) ? current : (data.users?.[0]?.id || ""));
-      setOrganizationId((current: string) => data.organizations?.some((item: Organization) => item.id === current) ? current : (data.organizations?.[0]?.id || ""));
     } catch (e) {
-      setUsers([]); setOrganizations([]);
+      setUsers([]);
       setError(e instanceof Error ? e.message : "Unable to load Auth users and organizations.");
     } finally { setLoading(false); }
   }, [callAdmin]);
@@ -52,7 +47,7 @@ export function AdminConsolePage() {
   async function handleAssign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(""); setMessage("");
     try {
-      const result = await callAdmin("assign_role", { userId: selectedUser, organizationId, role: selectedRole });
+      const result = await callAdmin("assign_role", { userId: selectedUser, role: selectedRole });
       setMessage(result.message || "Staff role assigned successfully.");
       setSelectedUser("");
       await loadData();
@@ -70,7 +65,7 @@ export function AdminConsolePage() {
         <div className="admin-console-account"><span>{user?.email}</span><button onClick={() => void signOut()}><LogOut size={16}/> Sign out</button></div>
       </header>
       <section className="admin-console-content">
-        <div className="admin-console-heading"><span><ShieldCheck size={15}/> RESTRICTED ADMINISTRATOR ACCESS</span><h1>Assign staff roles</h1><p>Choose an existing Supabase Auth user, assign Owner or Manager, and link them to an organization. User details and passwords are managed in Supabase Authentication, not entered again here.</p></div>
+        <div className="admin-console-heading"><span><ShieldCheck size={15}/> RESTRICTED ADMINISTRATOR ACCESS</span><h1>Assign staff roles</h1><p>Choose an existing Supabase Auth user and assign Owner or Manager in the single Gokul PG organization. User details and passwords are managed in Supabase Authentication.</p></div>
         <div className="admin-console-card">
           <div className="admin-console-card-title"><div className="admin-console-icon"><UserCheck size={20}/></div><div><h2>Assign an existing user</h2><p>Users are fetched from Auth, including accounts that already have a staff role.</p></div><button type="button" className="admin-refresh-button" onClick={() => void loadData()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
           {loading ? <div className="admin-console-hint">Loading users from Supabase Authentication…</div> : (
@@ -85,16 +80,11 @@ export function AdminConsolePage() {
               <select id="staff-role" value={selectedRole} onChange={e=>setSelectedRole(e.target.value as StaffRole)}>
                 <option value="owner">Owner</option><option value="manager">Manager</option>
               </select>
-              <label htmlFor="org-select">Assign organization</label>
-              <select id="org-select" value={organizationId} onChange={e=>setOrganizationId(e.target.value)} required={selectedRole === "manager"} disabled={organizations.length===0}>
-                <option value="">{selectedRole === "owner" ? "Auto-select / create default organization" : "Select organization"}</option>
-                {organizations.map(org=><option key={org.id} value={org.id}>{org.name}</option>)}
-              </select>
+              <div className="admin-console-fixed-org"><Building2 size={16}/><span>Organization</span><strong>Gokul PG</strong><small>All Owners and Managers belong to this organization.</small></div>
               {!error && users.length===0 && <p className="admin-console-hint">No registered Auth users were returned. Check that this deployment uses the same Supabase project where you created the accounts.</p>}
-              {!error && organizations.length===0 && <p className="admin-console-hint">No active organization exists yet. Assign the first Owner; the system will create the default Gokul PG organization automatically. Managers can be assigned after that.</p>}
               {error && <div className="login-alert" role="alert">{error}</div>}
               {message && <div className="admin-console-success">{message}</div>}
-              <button className="admin-console-submit" type="submit" disabled={saving || !selectedUser || users.length===0 || (selectedRole === "manager" && (!organizationId || organizations.length===0))}><UserCheck size={17}/>{saving ? "Assigning role…" : "Assign " + selectedRole}</button>
+              <button className="admin-console-submit" type="submit" disabled={saving || !selectedUser || users.length===0}><UserCheck size={17}/>{saving ? "Assigning role…" : "Assign " + selectedRole}</button>
             </form>
           )}
         </div>
