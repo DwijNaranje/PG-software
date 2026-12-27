@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
   if (body.action === "list_assignable_users") {
     const [usersResult, membershipsResult, adminsResult, organizationsResult] = await Promise.all([
       adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-      adminClient.from("organization_members").select("user_id").in("status", ["active", "invited"]),
+      adminClient.from("organization_members").select("id,user_id,organization_id,role,status").in("status", ["active", "invited"]),
       adminClient.from("system_admins").select("user_id"),
       adminClient.from("organizations").select("id,name,slug").eq("status", "active").order("name")
     ]);
@@ -40,17 +40,29 @@ Deno.serve(async (req) => {
     if (adminsResult.error) return response({ error: "Could not read administrator assignments: " + adminsResult.error.message }, 400);
     if (organizationsResult.error) return response({ error: "Could not read organizations: " + organizationsResult.error.message }, 400);
 
-    const assigned = new Set([
-      ...(membershipsResult.data || []).map((row) => row.user_id),
-      ...(adminsResult.data || []).map((row) => row.user_id)
-    ]);
+    const platformAdmins = new Set((adminsResult.data || []).map((row) => row.user_id));
+    const membershipsByUser = new Map<string, typeof membershipsResult.data>();
+    for (const membership of membershipsResult.data || []) {
+      const existing = membershipsByUser.get(membership.user_id) || [];
+      existing.push(membership);
+      membershipsByUser.set(membership.user_id, existing);
+    }
+    const organizationNames = new Map((organizationsResult.data || []).map((org) => [org.id, org.name]));
     const users = (usersResult.data.users || [])
-      .filter((user) => !assigned.has(user.id))
-      .map((user) => ({
-        id: user.id,
-        email: user.email || "",
-        fullName: String(user.user_metadata?.full_name || user.user_metadata?.name || "")
-      }))
+      .filter((user) => !platformAdmins.has(user.id))
+      .map((user) => {
+        const memberships = membershipsByUser.get(user.id) || [];
+        const current = memberships[0];
+        return {
+          id: user.id,
+          email: user.email || "",
+          fullName: String(user.user_metadata?.full_name || user.user_metadata?.name || ""),
+          assignedRole: current?.role || "",
+          organizationId: current?.organization_id || "",
+          organizationName: current ? organizationNames.get(current.organization_id) || "" : "",
+          hasMultipleMemberships: memberships.length > 1
+        };
+      })
       .filter((user) => user.email);
     return response({ users, organizations: organizationsResult.data || [] });
   }
@@ -74,8 +86,8 @@ Deno.serve(async (req) => {
   const { data: priorMemberships, error: priorError } = await adminClient.from("organization_members")
     .select("id,status").eq("user_id", userId).in("status", ["active", "invited"]);
   if (priorError) return response({ error: priorError.message }, 400);
-  if (priorMemberships && priorMemberships.length > 0) {
-    return response({ error: "This user already has a staff role assigned. Revoke their existing membership before assigning another role." }, 409);
+  if (priorMemberships && priorMemberships.length > 1) {
+    return response({ error: "This user has multiple active or invited memberships. Clean up duplicate memberships before assigning a single role." }, 409);
   }
 
   let createdOrganizationId: string | null = null;
@@ -114,9 +126,11 @@ Deno.serve(async (req) => {
     return response({ error: "Could not prepare the user profile: " + profileError.message }, 400);
   }
 
-  const { error: membershipError } = await adminClient.from("organization_members").insert({
-    organization_id: organizationId, user_id: userId, role, status: "active", joined_at: new Date().toISOString()
-  });
+  const membershipPayload = { organization_id: organizationId, user_id: userId, role, status: "active", joined_at: new Date().toISOString() };
+  const membershipQuery = priorMemberships?.[0]
+    ? adminClient.from("organization_members").update(membershipPayload).eq("id", priorMemberships[0].id)
+    : adminClient.from("organization_members").insert(membershipPayload);
+  const { error: membershipError } = await membershipQuery;
   if (membershipError) {
     if (createdOrganizationId) await adminClient.from("organizations").delete().eq("id", createdOrganizationId);
     return response({ error: "Could not assign staff role: " + membershipError.message }, 400);
