@@ -3,21 +3,24 @@ import {
   Users, Wallet, ArrowUpRight, ArrowDownRight
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../auth/AuthProvider";
 
 const metrics = [
-  { label: "Active property", value: "1", note: "Gokul PG workspace", icon: BedDouble, tone: "blue" },
+  { label: "Active property", value: "1", note: "{propertyName} workspace", icon: BedDouble, tone: "blue" },
   { label: "Occupied beds", value: "—", note: "Calculated from active allocations", icon: BedDouble, tone: "violet" },
   { label: "Active residents", value: "—", note: "Registered resident records", icon: Users, tone: "green" },
   { label: "Rent collected", value: "—", note: "Confirmed manual payments", icon: Wallet, tone: "amber" }
 ];
 
 export function DashboardPage() {
+  const { organizationName } = useAuth();
+  const propertyName = organizationName?.trim() || "Gokul PG";
   return (
     <div className="dashboard-page">
       <div className="welcome-row">
         <div>
-          <div className="eyebrow">GOKUL PG / OWNER WORKSPACE</div>
-          <h1>Welcome to Gokul PG</h1>
+          <div className="eyebrow">{propertyName.toUpperCase()} / OWNER WORKSPACE</div>
+          <h1>Welcome to {propertyName}</h1>
           <p>Your property, residents and rent management in one place.</p>
         </div>
         <Link className="primary-button" to="/residents"><Users size={17} /> Residents</Link>
@@ -26,7 +29,7 @@ export function DashboardPage() {
       <div className="setup-banner">
         <div className="setup-symbol"><CircleAlert size={19} /></div>
         <div className="setup-text">
-          <strong>Gokul PG workspace</strong>
+          <strong>{propertyName} workspace</strong>
           <span>Your single property is configured. Continue by setting up rooms, beds and resident records.</span>
         </div>
         <Link to="/properties" className="setup-link">View property <ArrowUpRight size={15} /></Link>
@@ -43,11 +46,11 @@ export function DashboardPage() {
 
       <div className="dashboard-grid">
         <section className="panel occupancy-panel">
-          <div className="panel-heading"><div><h2>Occupancy overview</h2><p>Bed utilization at Gokul PG</p></div></div>
+          <div className="panel-heading"><div><h2>Occupancy overview</h2><p>Bed utilization at {propertyName}</p></div></div>
           <div className="empty-visual">
             <div className="empty-ring"><BedDouble size={27} /></div>
             <strong>Room and bed setup pending</strong>
-            <span>Add floors, rooms and beds under your Gokul PG property to view occupancy.</span>
+            <span>Add floors, rooms and beds under your {propertyName} property to view occupancy.</span>
             <Link to="/rooms" className="text-link">Set up rooms and beds <ArrowUpRight size={14} /></Link>
           </div>
         </section>
