@@ -22,8 +22,17 @@ Deno.serve(async (req) => {
   if (authError || !authData.user) return response({ error: "Your session is invalid. Sign out and sign in again." }, 401);
 
   const superAdminEmail = "dwijnaranjex12@gmail.com";
-  if ((authData.user.email || "").trim().toLowerCase() !== superAdminEmail) {
-    return response({ error: "Only the configured platform administrator can assign Owner and Manager roles." }, 403);
+  const { data: adminRecord, error: adminRecordError } = await adminClient
+    .from("system_admins")
+    .select("user_id")
+    .eq("user_id", authData.user.id)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (adminRecordError) {
+    return response({ error: "Could not verify Super Admin access. Confirm the system_admins migration has been applied: " + adminRecordError.message }, 500);
+  }
+  if (!adminRecord || (authData.user.email || "").trim().toLowerCase() !== superAdminEmail) {
+    return response({ error: "Only an active, registered Super Admin can assign Owner and Manager roles." }, 403);
   }
 
   let body: Record<string, unknown>;
@@ -150,7 +159,6 @@ Deno.serve(async (req) => {
     : adminClient.from("organization_members").insert(membershipPayload);
   const { error: membershipError } = await membershipQuery;
   if (membershipError) {
-    if (createdOrganizationId) await adminClient.from("organizations").delete().eq("id", createdOrganizationId);
     return response({ error: "Could not assign staff role: " + membershipError.message }, 400);
   }
 
