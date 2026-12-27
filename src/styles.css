@@ -349,3 +349,27 @@
   button,.nav-item,.rooms-delete-button,.rooms-icon-delete{ -webkit-tap-highlight-color:transparent }
   .rooms-delete-button,.rooms-icon-delete,.secondary-button,.primary-button{min-height:36px}
 }
+
+
+/* Resident directory and registration */
+.residents-page{min-width:0}
+.residents-stats{margin-bottom:18px}
+.residents-form{margin-bottom:18px}
+.residents-list-panel{background:#fff;border:1px solid #e7edf3;border-radius:12px;padding:18px;min-width:0}
+.residents-list-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.residents-list-toolbar>div:first-child{margin-right:auto}
+.residents-list-toolbar h2{font-size:14px;color:#344b63;margin:0}
+.residents-list-toolbar p{font-size:10px;color:#8a98a8;margin:4px 0 0}
+.residents-search{display:flex;align-items:center;gap:8px;min-width:210px;border:1px solid #e1e8ef;border-radius:8px;padding:0 10px;color:#8493a3}
+.residents-search input{border:0!important;outline:none!important;box-shadow:none!important;min-width:0;width:100%;height:36px;padding:0!important}
+.residents-table-wrap{width:100%;overflow-x:auto}
+.residents-table{width:100%;border-collapse:collapse;min-width:650px}
+.residents-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#8492a2;background:#f8fafc;padding:11px 10px}
+.residents-table td{padding:13px 10px;border-top:1px solid #edf1f5;color:#52657a;font-size:11px;vertical-align:middle}
+.residents-table td strong{display:block;color:#33485f;font-size:11px}
+.residents-table td small{display:block;color:#91a0ae;font-size:9px;margin-top:4px}
+.residents-list-panel .rooms-empty{min-height:190px}
+.residents-form .module-form-grid label small{display:block;color:#8c99a8;font-size:9px;font-weight:400;margin-top:4px}
+.residents-form .rooms-inline-note{color:#8c6b32;font-size:11px;margin-top:10px}
+@media(max-width:760px){.residents-list-toolbar{flex-wrap:wrap}.residents-list-toolbar>div:first-child{width:100%}.residents-search{flex:1;min-width:160px}.residents-list-panel{padding:13px}}
+@media(max-width:520px){.residents-list-toolbar{gap:8px}.residents-search{min-width:100%;order:3}.residents-list-toolbar>.secondary-button{margin-left:auto}.residents-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
