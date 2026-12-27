@@ -53,7 +53,7 @@ export function ResidentsPage() {
     if(!form.bed_id){setError("Select an available bed.");return;}
     if(!Number.isFinite(rent)||rent<0||!Number.isFinite(deposit)||deposit<0||!Number.isInteger(billing)||billing<1||billing>28){setError("Enter valid rent, one-time security deposit and billing day.");return;}
     setSaving(true);setError("");setSuccess("");
-    const {data,error:rpcError}=await supabase.rpc("create_resident_with_allocation",{p_organization_id:organizationId,p_property_id:propertyId,p_room_id:beds.find(b=>b.id===form.bed_id)?.room_id,p_bed_id:form.bed_id,p_full_name:form.full_name.trim(),p_phone:form.phone.trim(),p_whatsapp_number:form.whatsapp_number.trim(),p_email:form.email.trim(),p_joining_date:form.joining_date,p_monthly_rent:rent,p_security_deposit:deposit,p_billing_day:billing});
+    const {error:rpcError}=await supabase.rpc("create_resident_with_allocation",{p_organization_id:organizationId,p_property_id:propertyId,p_room_id:beds.find(b=>b.id===form.bed_id)?.room_id,p_bed_id:form.bed_id,p_full_name:form.full_name.trim(),p_phone:form.phone.trim(),p_whatsapp_number:form.whatsapp_number.trim(),p_email:form.email.trim(),p_joining_date:form.joining_date,p_monthly_rent:rent,p_security_deposit:deposit,p_billing_day:billing});
     if(rpcError)setError(rpcError.message);
     else{setSuccess("Resident registered and bed allocated. The security deposit is recorded as a one-time agreed amount, not recurring monthly rent.");setShowForm(false);setForm({full_name:"",phone:"",whatsapp_number:"",email:"",joining_date:new Date().toISOString().slice(0,10),bed_id:"",monthly_rent:"",security_deposit:"",billing_day:"5"});await load();}
     setSaving(false);
