@@ -78,8 +78,7 @@ create table public.floors (
   created_at timestamptz not null default now(),
   unique (property_id,name),
   unique (organization_id,id),
-  foreign key (organization_id,property_id) references public.properties(organization_id,id) on delete restrict,
-  constraint complaints_org_id_id_unique unique (organization_id,id)
+  foreign key (organization_id,property_id) references public.properties(organization_id,id) on delete restrict
 );
 
 create table public.rooms (
@@ -430,7 +429,8 @@ create table public.complaints (
   created_at timestamptz not null default now(),
   resolved_at timestamptz,
   foreign key (organization_id,resident_id) references public.residents(organization_id,id) on delete restrict,
-  foreign key (organization_id,property_id) references public.properties(organization_id,id) on delete restrict
+  foreign key (organization_id,property_id) references public.properties(organization_id,id) on delete restrict,
+  constraint complaints_org_id_id_unique unique (organization_id,id)
 );
 
 create table public.maintenance_tasks (
