@@ -22,7 +22,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route element={<AppShell />}>
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/properties" element={<PlaceholderPage title="Properties" description="Manage all PG properties under your organization." />} />
+            <Route path="/properties" element={<PropertiesPage />} />
             <Route path="/rooms" element={<PlaceholderPage title="Rooms & beds" description="Manage floors, rooms, bed inventory and availability." />} />
             <Route path="/residents" element={<PlaceholderPage title="Residents" description="Resident profiles, onboarding, documents and stay history." />} />
             <Route path="/rent" element={<PlaceholderPage title="Rent & payments" description="Monthly invoices, manual collections and payment history." />} />
