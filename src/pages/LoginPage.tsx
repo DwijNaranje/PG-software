@@ -39,7 +39,7 @@ export function LoginPage({ adminOnly = false }: { adminOnly?: boolean }) {
     <main className="login-page">
       <section className="login-visual">
         <div className="login-visual-content">
-          <Link to="/" className="login-brand"><span className="login-brand-mark">G</span><span>Gokul PG</span></Link>
+          <Link to="/" className="login-brand"><span className="login-brand-mark">I</span><span>INTRAHELP</span></Link>
           <div className="login-message">
             <span className="login-kicker">{adminOnly ? "RESTRICTED PLATFORM ACCESS" : "PROPERTY MANAGEMENT PLATFORM"}</span>
             <h1>{adminOnly ? "Platform administration, securely." : "One place to manage every part of your PG."}</h1>
@@ -71,7 +71,7 @@ export function LoginPage({ adminOnly = false }: { adminOnly?: boolean }) {
           <div className="login-footnote"><ShieldCheck size={14} /> {adminOnly ? "Access is checked against the platform administrator registry." : "Access is limited to authorised Owner and Manager accounts."}</div>
           <Link to="/" className="login-home-link">← Back to home</Link>
         </div>
-        <div className="login-copyright">© {new Date().getFullYear()} Gokul PG. All rights reserved.</div>
+        <div className="login-copyright">© {new Date().getFullYear()} INTRAHELP. All rights reserved.</div>
       </section>
     </main>
   );
