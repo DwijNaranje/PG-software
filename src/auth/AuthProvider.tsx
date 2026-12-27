@@ -11,7 +11,6 @@ type AuthState = {
   loading: boolean;
   accessError: string | null;
   signOut: () => Promise<void>;
-  refreshAccess: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -114,7 +113,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setOrganizationId(null);
       setAccessError(null);
     },
-    refreshAccess
   }), [session, role, organizationId, loading, accessError]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
