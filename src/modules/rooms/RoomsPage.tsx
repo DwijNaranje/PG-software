@@ -18,6 +18,7 @@ export function RoomsPage() {
   const [beds, setBeds] = useState<Bed[]>([]);
   const [occupiedBedIds, setOccupiedBedIds] = useState<Set<string>>(new Set());
   const [selectedFloor, setSelectedFloor] = useState("all");
+  const [bedStatusFilter, setBedStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -80,7 +81,19 @@ export function RoomsPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const filteredRooms = useMemo(() => selectedFloor === "all" ? rooms : rooms.filter(room => room.floor_id === selectedFloor), [rooms, selectedFloor]);
+  const matchesBedFilter = useCallback((bed: Bed) => {
+    if (bedStatusFilter === "all") return true;
+    if (bedStatusFilter === "occupied") return occupiedBedIds.has(bed.id);
+    if (bedStatusFilter === "available") return bed.operational_status === "available" && !occupiedBedIds.has(bed.id);
+    if (bedStatusFilter === "maintenance") return bed.operational_status === "maintenance" && !occupiedBedIds.has(bed.id);
+    if (bedStatusFilter === "unavailable") return bed.operational_status === "inactive" && !occupiedBedIds.has(bed.id);
+    return true;
+  }, [bedStatusFilter, occupiedBedIds]);
+  const filteredRooms = useMemo(() => rooms.filter(room =>
+    (selectedFloor === "all" || room.floor_id === selectedFloor) &&
+    (bedStatusFilter === "all" || beds.some(bed => bed.room_id === room.id && matchesBedFilter(bed)))
+  ), [rooms, selectedFloor, bedStatusFilter, beds, matchesBedFilter]);
+  const filteredBedCount = useMemo(() => beds.filter(matchesBedFilter).length, [beds, matchesBedFilter]);
   const totals = useMemo(() => ({
     rooms: rooms.length,
     beds: beds.length,
@@ -237,7 +250,15 @@ export function RoomsPage() {
         <div className="module-form-actions"><button className="primary-button" disabled={saving}><Save size={14} /> {saving ? "Saving…" : "Save bed"}</button></div>
       </form>}
 
-      <div className="rooms-filter-row"><label>Show rooms<select value={selectedFloor} onChange={e => setSelectedFloor(e.target.value)}><option value="all">All floors</option>{floors.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label><span>{filteredRooms.length} room{filteredRooms.length === 1 ? "" : "s"}</span></div>
+      <div className="rooms-filter-row">
+        <div className="rooms-filter-controls">
+          <label>Show rooms<select value={selectedFloor} onChange={e => setSelectedFloor(e.target.value)}><option value="all">All floors</option>{floors.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
+          <label>Bed status<select value={bedStatusFilter} onChange={e => setBedStatusFilter(e.target.value)}>
+            <option value="all">All beds</option><option value="occupied">Occupied</option><option value="available">Available</option><option value="maintenance">Under maintenance</option><option value="unavailable">Unavailable</option>
+          </select></label>
+        </div>
+        <span>{filteredBedCount} matching bed{filteredBedCount === 1 ? "" : "s"} · {filteredRooms.length} room{filteredRooms.length === 1 ? "" : "s"}</span>
+      </div>
 
       {loading ? <div className="module-loading">Loading rooms and beds…</div> : floors.length === 0 ? (
         <div className="module-empty"><div className="module-empty-icon"><Building2 size={25} /></div><h2>No floors configured</h2><p>Start by adding the floors in {propertyName}, then add rooms and beds.</p>{canManage && <button className="primary-button" onClick={() => setShowFloorForm(true)}><Plus size={14} /> Add first floor</button>}</div>
@@ -251,11 +272,11 @@ export function RoomsPage() {
             <div className="room-inventory-heading"><div className="room-inventory-icon"><DoorOpen size={19} /></div><div className="room-inventory-title"><h3>Room {room.room_number}</h3><p>{floorName(room.floor_id)}{room.room_type ? " · " + room.room_type : ""} · ₹{Number(room.default_monthly_rent || 0).toLocaleString("en-IN")}/month</p></div><span className={"room-status-chip " + room.status}>{room.status}</span>{canManage && <select aria-label={"Change status for room " + room.room_number} value={room.status} onChange={e => void updateRoomStatus(room, e.target.value as Room["status"])}><option value="active">Active</option><option value="maintenance">Maintenance</option><option value="inactive">Inactive</option></select>}</div>
             {canManage && <div className="rooms-entity-actions"><button type="button" className="rooms-delete-button" onClick={() => void removeRoom(room)}><Trash2 size={13} /> Remove room</button></div>}
             <div className="room-bed-summary"><span>{roomBedList.length} beds</span><span>{occupied} occupied</span><span>{roomBedList.filter(b => b.operational_status === "available" && !occupiedBedIds.has(b.id)).length} available</span></div>
-            <div className="bed-inventory-grid">{roomBedList.length ? roomBedList.map(bed => {
+            <div className="bed-inventory-grid">{roomBedList.filter(matchesBedFilter).length ? roomBedList.filter(matchesBedFilter).map(bed => {
               const isOccupied = occupiedBedIds.has(bed.id);
               const bedStatus = isOccupied ? "occupied" : bed.operational_status;
               return <div className={"bed-inventory-item " + bedStatus} key={bed.id}><BedDouble size={16} /><div><strong>{bed.bed_number}</strong><span>{bedStatus}</span></div>{canManage && !isOccupied && <select aria-label={"Change status for bed " + bed.bed_number} value={bed.operational_status} onChange={e => void updateBedStatus(bed, e.target.value as Bed["operational_status"])}><option value="available">Available</option><option value="maintenance">Maintenance</option><option value="inactive">Inactive</option></select>}{canManage && !isOccupied && <button type="button" className="rooms-icon-delete" aria-label={"Remove bed " + bed.bed_number} title="Remove bed" onClick={() => void removeBed(bed)}><Trash2 size={13} /></button>}</div>;
-            }) : <p className="rooms-no-beds">No beds added to this room yet.</p>}</div>
+            }) : <p className="rooms-no-beds">{roomBedList.length ? "No beds match this status filter." : "No beds added to this room yet."}</p>}</div>
             {canManage && <button className="rooms-add-bed-link" onClick={() => { setBedForm({ room_id: room.id, bed_number: "" }); setShowBedForm(true); setShowFloorForm(false); setShowRoomForm(false); }}><Plus size={13} /> Add bed to this room</button>}
           </article>;
         })}</div>

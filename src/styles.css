@@ -277,3 +277,75 @@
 .rooms-entity-actions{display:flex;justify-content:flex-end;margin-top:8px}
 .rooms-icon-delete{display:grid;place-items:center;width:27px;height:27px;flex-shrink:0;border:1px solid #efdada;border-radius:7px;background:#fffafa;color:#a34b4b;cursor:pointer}
 @media(max-width:520px){.rooms-floor-row>div{align-items:flex-start;flex-direction:column;gap:3px}.rooms-floor-manager{padding:12px}}
+
+
+/* Cross-device layout hardening */
+.rooms-filter-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rooms-filter-controls label{display:flex;align-items:center;gap:8px;font-weight:700;color:#596b80}
+.rooms-filter-controls select{min-width:145px}
+@media(max-width:1100px){
+  .page-content{width:100%;min-width:0}
+  .dashboard-grid{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)}
+  .rooms-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .page-heading{align-items:flex-start;flex-direction:column;gap:12px}
+  .page-heading>.secondary-button{align-self:flex-start}
+  .page-heading h1{font-size:clamp(22px,6vw,27px)}
+  .rooms-toolbar{align-items:stretch}
+  .rooms-toolbar-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rooms-toolbar-actions button{min-height:42px;white-space:normal}
+  .rooms-toolbar-actions .primary-button{grid-column:1/-1}
+  .rooms-filter-row{align-items:stretch}
+  .rooms-filter-controls{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .rooms-filter-controls label{align-items:stretch;flex-direction:column;gap:5px;min-width:0}
+  .rooms-filter-controls select{width:100%;min-width:0}
+  .rooms-filter-row>span{align-self:flex-end}
+  .room-inventory-card{padding:13px}
+  .bed-inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bed-inventory-item{flex-wrap:wrap}
+  .bed-inventory-item select{max-width:none;flex:1;min-width:0}
+  .rooms-floor-row{align-items:flex-start}
+  .rooms-floor-row>div{min-width:0}
+  .module-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .property-list,.rooms-list{min-width:0}
+  .topbar{gap:8px}
+  .breadcrumbs{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .topbar-actions{flex-shrink:0}
+}
+@media(max-width:520px){
+  .page-content{padding:18px 12px 32px}
+  .topbar{padding:0 10px}
+  .topbar-actions{gap:6px}
+  .staff-role-pill{font-size:9px;padding:6px 8px}
+  .sign-out-button{font-size:9px;padding:7px 8px}
+  .rooms-stats-grid,.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .rooms-stat-card{padding:11px}
+  .rooms-stat-card strong{font-size:21px}
+  .rooms-toolbar-actions{grid-template-columns:1fr}
+  .rooms-toolbar-actions .primary-button{grid-column:auto}
+  .rooms-filter-controls{grid-template-columns:1fr}
+  .bed-inventory-grid{grid-template-columns:1fr}
+  .bed-inventory-item{flex-wrap:nowrap}
+  .module-form-grid{grid-template-columns:1fr}
+  .module-form-card{padding:13px}
+  .module-form-actions{flex-direction:column}
+  .module-form-actions button{width:100%;min-height:42px}
+  .rooms-floor-manager-heading{align-items:flex-start}
+  .rooms-floor-row{flex-wrap:wrap}
+  .rooms-floor-row .rooms-delete-button{margin-left:auto}
+  .room-inventory-heading select{max-width:100%;width:100%}
+  .property-card-actions{padding-left:0}
+  .property-management-actions{padding:14px}
+  .property-management-actions button{width:100%}
+  .setup-banner{padding:12px}
+  .setup-link{margin-left:0}
+  .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+  .panel{min-width:0;padding:14px}
+  .coming-card{margin:22px auto;padding:28px 16px}
+}
+@media(hover:none){
+  button,.nav-item,.rooms-delete-button,.rooms-icon-delete{ -webkit-tap-highlight-color:transparent }
+  .rooms-delete-button,.rooms-icon-delete,.secondary-button,.primary-button{min-height:36px}
+}
