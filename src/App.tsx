@@ -13,6 +13,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<PublicHomePage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/gpg-platform-control-9f4c2" element={<LoginPage adminOnly />} />
         <Route element={<RequireAuth />}>
           <Route element={<AppShell />}>
             <Route path="/dashboard" element={<DashboardPage />} />
