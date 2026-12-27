@@ -21,7 +21,8 @@ const navigation = [
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, role, signOut } = useAuth();
+  const { user, role, signOut, organizationName } = useAuth();
+  const propertyName = organizationName?.trim() || "Gokul PG";
   const roleLabel = role === "super_admin" ? "Super Admin" : role === "owner" ? "Owner" : "Manager";
 
   return (
@@ -30,11 +31,11 @@ export function AppShell() {
       <aside className={"sidebar " + (mobileOpen ? "sidebar-open" : "")}>
         <div className="brand-lockup">
           <div className="brand-mark">G</div>
-          <div><div className="brand-name">Gokul PG</div><div className="brand-caption">PROPERTY MANAGEMENT</div></div>
+          <div><div className="brand-name">INTRAHELP</div><div className="brand-caption">PROPERTY MANAGEMENT</div></div>
         </div>
         <div className="workspace-switch" aria-label="Current workspace">
           <div className="workspace-avatar"><Building2 size={17} /></div>
-          <div className="workspace-copy"><strong>Gokul PG</strong><span>Current workspace</span></div>
+          <div className="workspace-copy"><strong>{propertyName}</strong><span>Active property</span></div>
           <ChevronDown size={16} className="muted-icon" />
         </div>
         <div className="nav-label">WORKSPACE</div>
@@ -56,7 +57,7 @@ export function AppShell() {
       <main className="main-panel">
         <header className="topbar">
           <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={20} /></button>
-          <div className="breadcrumbs"><span>Gokul PG</span><span className="crumb-slash">/</span><strong>Management</strong></div>
+          <div className="breadcrumbs"><span>{propertyName}</span><span className="crumb-slash">/</span><strong>Management</strong></div>
           <div className="topbar-actions">
             <span className="staff-role-pill">{roleLabel}</span>
             <button className="sign-out-button" onClick={() => void signOut()} type="button">Sign out</button>
