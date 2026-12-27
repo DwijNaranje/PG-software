@@ -86,19 +86,17 @@ export function AdminConsolePage() {
                 <option value="owner">Owner</option><option value="manager">Manager</option>
               </select>
               <label htmlFor="org-select">Assign organization</label>
-              <select id="org-select" value={organizationId} onChange={e=>setOrganizationId(e.target.value)} required disabled={organizations.length===0}>
-                <option value="">Select organization</option>
+              <select id="org-select" value={organizationId} onChange={e=>setOrganizationId(e.target.value)} required={selectedRole === "manager"} disabled={organizations.length===0}>
+                <option value="">{selectedRole === "owner" ? "Auto-select / create default organization" : "Select organization"}</option>
                 {organizations.map(org=><option key={org.id} value={org.id}>{org.name}</option>)}
               </select>
               {!error && users.length===0 && <p className="admin-console-hint">No registered Auth users were returned. Check that this deployment uses the same Supabase project where you created the accounts.</p>}
-              {!error && organizations.length===0 && <p className="admin-console-hint">No active organization exists yet. Assign the first Owner without selecting an organization; the system will initialize the default Gokul PG organization. Managers can be assigned after that.</p>}
+              {!error && organizations.length===0 && <p className="admin-console-hint">No active organization exists yet. Assign the first Owner; the system will create the default Gokul PG organization automatically. Managers can be assigned after that.</p>}
               {error && <div className="login-alert" role="alert">{error}</div>}
               {message && <div className="admin-console-success">{message}</div>}
               <button className="admin-console-submit" type="submit" disabled={saving || !selectedUser || users.length===0 || (selectedRole === "manager" && (!organizationId || organizations.length===0))}><UserCheck size={17}/>{saving ? "Assigning role…" : "Assign " + selectedRole}</button>
             </form>
           )}
-          {!loading && error && <div className="login-alert" role="alert">{error}</div>}
-          {!loading && message && <div className="admin-console-success">{message}</div>}
         </div>
         <p className="admin-console-note"><Building2 size={15}/> Once assigned, the user can sign in through the standard staff login page. An account can have only one active staff role.</p>
       </section>
