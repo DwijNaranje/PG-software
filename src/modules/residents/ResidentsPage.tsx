@@ -29,16 +29,27 @@ export function ResidentsPage() {
     const property=await supabase.from("properties").select("id").eq("organization_id",organizationId).eq("status","active").limit(1).maybeSingle();
     if(property.error||!property.data){setError(property.error?.message||"No active property is configured.");setLoading(false);return;}
     const pid=property.data.id as string;setPropertyId(pid);
-    const [r,a,b]=await Promise.all([
+    const [r,a,b,roomResult,floorResult]=await Promise.all([
       supabase.from("residents").select("id,full_name,phone,whatsapp_number,email,joining_date,status").eq("organization_id",organizationId).eq("property_id",pid).order("created_at",{ascending:false}),
       supabase.from("resident_allocations").select("id,resident_id,bed_id,room_id,start_date,monthly_rent,security_deposit_amount,status").eq("organization_id",organizationId).eq("status","active"),
-      supabase.from("beds").select("id,bed_number,room_id,operational_status,rooms!inner(room_number,default_monthly_rent,default_deposit,status,floors!inner(name))").eq("organization_id",organizationId).eq("property_id",pid).eq("operational_status","available")
+      // Fetch all bed statuses and normalize in the client. This avoids silently
+      // hiding beds if an older database uses different status casing.
+      supabase.from("beds").select("id,bed_number,room_id,operational_status").eq("organization_id",organizationId).eq("property_id",pid),
+      supabase.from("rooms").select("id,room_number,default_monthly_rent,default_deposit,status,floor_id").eq("organization_id",organizationId).eq("property_id",pid),
+      supabase.from("floors").select("id,name").eq("organization_id",organizationId).eq("property_id",pid)
     ]);
-    if(r.error||a.error||b.error){setError(r.error?.message||a.error?.message||b.error?.message||"Unable to load resident data.");setLoading(false);return;}
+    const loadError=r.error||a.error||b.error||roomResult.error||floorResult.error;
+    if(loadError){setError(loadError.message);setLoading(false);return;}
     setResidents((r.data||[]) as Resident[]);setAllocations((a.data||[]) as Allocation[]);
-    const options=(b.data||[]).map((raw: {id:string;bed_number:string;room_id:string;operational_status:string;rooms:{room_number:string;default_monthly_rent:number|null;default_deposit:number|null;status:string;floors:{name:string}}})=>({id:raw.id,bed_number:raw.bed_number,room_id:raw.room_id,room_number:raw.rooms.room_number,floor_name:raw.rooms.floors.name,default_monthly_rent:Number(raw.rooms.default_monthly_rent||0),default_deposit:Number(raw.rooms.default_deposit||0),operational_status:raw.operational_status,room_status:raw.rooms.status})) as BedOption[];
+    const roomMap=new Map((roomResult.data||[]).map(room=>[room.id,room]));
+    const floorMap=new Map((floorResult.data||[]).map(floor=>[floor.id,floor.name]));
     const activeBedIds=new Set(((a.data||[]) as Allocation[]).map(al=>al.bed_id));
-    setBeds(options.filter(x=>x.room_status==="active"&&!activeBedIds.has(x.id)));
+    const options:BedOption[]=(b.data||[]).flatMap(bed=>{
+      const room=roomMap.get(bed.room_id);
+      if(!room||String(room.status).toLowerCase()!=="active"||String(bed.operational_status).toLowerCase()!=="available"||activeBedIds.has(bed.id))return [];
+      return [{id:bed.id,bed_number:bed.bed_number,room_id:bed.room_id,room_number:room.room_number,floor_name:floorMap.get(room.floor_id)||"Floor",default_monthly_rent:Number(room.default_monthly_rent||0),default_deposit:Number(room.default_deposit||0),operational_status:bed.operational_status,room_status:room.status}];
+    });
+    setBeds(options);
     setLoading(false);
   },[organizationId]);
   useEffect(()=>{void load();},[load]);
