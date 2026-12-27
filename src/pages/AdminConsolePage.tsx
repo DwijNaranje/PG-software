@@ -1,60 +1,65 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { KeyRound, LogOut, ShieldCheck, UserPlus, Building2, Users } from "lucide-react";
+import { LogOut, ShieldCheck, UserCheck, RefreshCw, Building2 } from "lucide-react";
 import { useAuth } from "../auth/AuthProvider";
 import { supabase } from "../lib/supabase";
 
+type AuthUser = { id: string; email: string; fullName: string };
 type Organization = { id: string; name: string; slug: string };
 type StaffRole = "owner" | "manager";
 
 export function AdminConsolePage() {
   const { user, signOut } = useAuth();
+  const [users, setUsers] = useState<AuthUser[]>([]);
   const [organizations, setOrganizations] = useState<Organization[]>([]);
-  const [role, setRole] = useState<StaffRole>("owner");
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [organizationName, setOrganizationName] = useState("");
+  const [selectedUser, setSelectedUser] = useState("");
+  const [selectedRole, setSelectedRole] = useState<StaffRole>("owner");
   const [organizationId, setOrganizationId] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  async function callAdmin(action: string, payload: Record<string, string> = {}) {
+  const callAdmin = useCallback(async (action: string, payload: Record<string, string> = {}) => {
     if (!supabase) throw new Error("Supabase is not configured.");
     const { data, error: invokeError } = await supabase.functions.invoke("admin-provision-staff", { body: { action, ...payload } });
-    if (invokeError) throw new Error(invokeError.message || "Unable to complete administrator action.");
+    if (invokeError) {
+      const context = (invokeError as { context?: { json?: () => Promise<{ error?: string }> } }).context;
+      let detail = "";
+      try { detail = (await context?.json?.())?.error || ""; } catch { /* use SDK message */ }
+      throw new Error(detail || invokeError.message || "Unable to contact the staff role service. Deploy the latest Supabase Edge Function.");
+    }
     if (data?.error) throw new Error(data.error);
     return data;
-  }
+  }, []);
 
-  const loadOrganizations = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async () => {
+    setLoading(true); setError("");
     try {
-      const data = await callAdmin("list_organizations");
+      const data = await callAdmin("list_assignable_users");
+      setUsers(data.users || []);
       setOrganizations(data.organizations || []);
-      if (!organizationId && data.organizations?.[0]?.id) setOrganizationId(data.organizations[0].id);
+      setSelectedUser((current: string) => data.users?.some((item: AuthUser) => item.id === current) ? current : (data.users?.[0]?.id || ""));
+      setOrganizationId((current: string) => data.organizations?.some((item: Organization) => item.id === current) ? current : (data.organizations?.[0]?.id || ""));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to load organizations.");
+      setError(e instanceof Error ? e.message : "Unable to load Auth users and organizations.");
     } finally { setLoading(false); }
-  }, [organizationId]);
+  }, [callAdmin]);
 
-  useEffect(() => { void loadOrganizations(); }, [loadOrganizations]);
+  useEffect(() => { void loadData(); }, [loadData]);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleAssign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(""); setMessage("");
     try {
-      const payload: Record<string, string> = { fullName: fullName.trim(), email: email.trim().toLowerCase(), password, role };
-      if (role === "owner") payload.organizationName = organizationName.trim();
-      else payload.organizationId = organizationId;
-      const result = await callAdmin("create_staff", payload);
-      setMessage(result.message || (role === "owner" ? "Owner and organization created." : "Manager account created."));
-      setFullName(""); setEmail(""); setPassword(""); setOrganizationName("");
-      await loadOrganizations();
+      const result = await callAdmin("assign_role", { userId: selectedUser, organizationId, role: selectedRole });
+      setMessage(result.message || "Staff role assigned successfully.");
+      setSelectedUser("");
+      await loadData();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to create staff account.");
+      setError(e instanceof Error ? e.message : "Unable to assign this staff role.");
     } finally { setSaving(false); }
   }
+
+  const chosenUser = users.find((item) => item.id === selectedUser);
 
   return (
     <main className="admin-console">
@@ -63,26 +68,37 @@ export function AdminConsolePage() {
         <div className="admin-console-account"><span>{user?.email}</span><button onClick={() => void signOut()}><LogOut size={16}/> Sign out</button></div>
       </header>
       <section className="admin-console-content">
-        <div className="admin-console-heading"><span><ShieldCheck size={15}/> RESTRICTED ADMINISTRATOR ACCESS</span><h1>Staff access management</h1><p>Create Owner and Manager accounts. No property operations, resident records, financial data or other dashboard tools are available in this portal.</p></div>
+        <div className="admin-console-heading"><span><ShieldCheck size={15}/> RESTRICTED ADMINISTRATOR ACCESS</span><h1>Assign staff roles</h1><p>Choose an existing Supabase Auth user, assign Owner or Manager, and link them to an organization. User details and passwords are managed in Supabase Authentication, not entered again here.</p></div>
         <div className="admin-console-card">
-          <div className="admin-console-card-title"><div className="admin-console-icon"><UserPlus size={20}/></div><div><h2>Add staff account</h2><p>Accounts are created as active staff users without email verification.</p></div></div>
-          <form onSubmit={handleSubmit} className="admin-console-form">
-            <label>Assign role</label>
-            <div className="admin-role-options">
-              <button type="button" className={role === "owner" ? "selected" : ""} onClick={() => {setRole("owner");setError("");}}><Building2 size={17}/> Owner</button>
-              <button type="button" className={role === "manager" ? "selected" : ""} onClick={() => {setRole("manager");setError("");}}><Users size={17}/> Manager</button>
-            </div>
-            <label htmlFor="staff-name">Full name</label><input id="staff-name" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Enter full name" required />
-            <label htmlFor="staff-email">Email address</label><input id="staff-email" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com" required />
-            <label htmlFor="staff-password">Temporary password</label><input id="staff-password" type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters" required />
-            {role === "owner" ? <><label htmlFor="org-name">PG / organization name</label><input id="org-name" value={organizationName} onChange={e=>setOrganizationName(e.target.value)} placeholder="Enter PG or business name" required /></> :
-              <><label htmlFor="org-select">Assign to organization</label><select id="org-select" value={organizationId} onChange={e=>setOrganizationId(e.target.value)} required disabled={loading || organizations.length===0}><option value="">Select organization</option>{organizations.map(org=><option key={org.id} value={org.id}>{org.name}</option>)}</select>{!loading && organizations.length===0 && <p className="admin-console-hint">Create an Owner account first. Its organization will appear here.</p>}</>}
-            {error && <div className="login-alert" role="alert">{error}</div>}
-            {message && <div className="admin-console-success">{message}</div>}
-            <button className="admin-console-submit" type="submit" disabled={saving || (role==="manager" && (!organizationId || organizations.length===0))}><UserPlus size={17}/>{saving ? "Creating account…" : "Create " + role}</button>
-          </form>
+          <div className="admin-console-card-title"><div className="admin-console-icon"><UserCheck size={20}/></div><div><h2>Assign an existing user</h2><p>Only Auth users without an existing staff role are listed.</p></div><button type="button" className="admin-refresh-button" onClick={() => void loadData()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
+          {loading ? <div className="admin-console-hint">Loading users from Supabase Authentication…</div> : (
+            <form onSubmit={handleAssign} className="admin-console-form">
+              <label htmlFor="auth-user">Registered Auth user</label>
+              <select id="auth-user" value={selectedUser} onChange={e=>setSelectedUser(e.target.value)} required disabled={users.length===0}>
+                <option value="">Select a registered user</option>
+                {users.map(item=><option key={item.id} value={item.id}>{item.fullName ? item.fullName + " — " : ""}{item.email}</option>)}
+              </select>
+              {chosenUser && <p className="admin-console-hint">Selected from Authentication: {chosenUser.email}{chosenUser.fullName ? " · " + chosenUser.fullName : ""}</p>}
+              <label htmlFor="staff-role">Assign role</label>
+              <select id="staff-role" value={selectedRole} onChange={e=>setSelectedRole(e.target.value as StaffRole)}>
+                <option value="owner">Owner</option><option value="manager">Manager</option>
+              </select>
+              <label htmlFor="org-select">Assign organization</label>
+              <select id="org-select" value={organizationId} onChange={e=>setOrganizationId(e.target.value)} required disabled={organizations.length===0}>
+                <option value="">Select organization</option>
+                {organizations.map(org=><option key={org.id} value={org.id}>{org.name}</option>)}
+              </select>
+              {users.length===0 && <p className="admin-console-hint">No unassigned Auth users found. Add the user under Supabase → Authentication → Users, then refresh this list. Users already assigned a staff role are intentionally hidden.</p>}
+              {organizations.length===0 && <p className="admin-console-hint">No active organization exists yet. Create the organization in the application database before assigning staff.</p>}
+              {error && <div className="login-alert" role="alert">{error}</div>}
+              {message && <div className="admin-console-success">{message}</div>}
+              <button className="admin-console-submit" type="submit" disabled={saving || !selectedUser || !organizationId || users.length===0 || organizations.length===0}><UserCheck size={17}/>{saving ? "Assigning role…" : "Assign " + selectedRole}</button>
+            </form>
+          )}
+          {!loading && error && users.length===0 && <div className="login-alert" role="alert">{error}</div>}
+          {!loading && message && <div className="admin-console-success">{message}</div>}
         </div>
-        <p className="admin-console-note"><KeyRound size={15}/> Share the login email and temporary password securely with the staff member. They can sign in through the standard staff login page.</p>
+        <p className="admin-console-note"><Building2 size={15}/> Once assigned, the user can sign in through the standard staff login page. An account can have only one active staff role.</p>
       </section>
       <footer className="admin-console-footer">© {new Date().getFullYear()} Gokul PG · Restricted platform administrator portal</footer>
     </main>
