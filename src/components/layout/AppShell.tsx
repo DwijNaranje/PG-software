@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { isSupabaseConfigured } from "../../lib/supabase";
+import { useAuth } from "../../auth/AuthProvider";
 
 const navigation = [
   { label: "Overview", to: "/", icon: LayoutDashboard },
@@ -20,6 +21,8 @@ const navigation = [
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, role, signOut } = useAuth();
+  const roleLabel = role === "super_admin" ? "Super Admin" : role === "owner" ? "Owner" : "Manager";
 
   return (
     <div className="app-frame">
