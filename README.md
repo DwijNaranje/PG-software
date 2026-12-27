@@ -2,33 +2,52 @@
 
 Multi-tenant, white-label PG and hostel management SaaS.
 
-## Product decisions
+## Locked product decisions
 
-- Initial tenant/brand: Gokul PG
-- Multi-property per organization
+- Initial PG brand: Gokul PG
+- Multiple properties per owner organization
 - React + TypeScript + Vite frontend
 - Supabase PostgreSQL, Auth, RLS, Storage, Edge Functions and Cron
-- Manual payment recording (cash, UPI, bank transfer)
-- Official WhatsApp Business Cloud API
+- Manual rent payment recording: cash, UPI and bank transfer
+- Official WhatsApp Business Cloud API (tenant-owned WhatsApp account)
 - Secure resident web portal
-- White-label organization branding
+- White-label branding per organization
 
-## Repository status
+## Technology
 
-This repository is initialized with the architecture and database foundation. Application modules are being built incrementally. No production Supabase credentials or WhatsApp secrets belong in this repository.
+React, TypeScript, Vite, Tailwind CSS v4, React Router, Supabase JS, Recharts and Lucide.
 
 ## Local development
 
-The frontend scaffold and Supabase CLI workflow will be added in subsequent commits.
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
 
-## Database
+Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env. The browser must never contain a Supabase service-role key or WhatsApp access token.
 
-Apply SQL migrations in `supabase/migrations` in filename order. Never make untracked production schema changes in the Supabase dashboard.
+## Supabase setup
 
-## Security
+Install the Supabase CLI, then:
 
-- All organization-owned data is tenant-scoped.
-- RLS is mandatory on tenant data.
-- Identity documents must live in private Storage buckets.
-- Financial writes must use transactional backend functions.
-- The Supabase service-role key must never be exposed to the browser.
+```bash
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase db push
+```
+
+Apply committed migrations in supabase/migrations in timestamp order. Use a separate Supabase project for development/staging and production.
+
+## Current foundation
+
+- Responsive Gokul PG owner dashboard and module routing
+- Supabase client configuration
+- Multi-tenant PostgreSQL schema for properties, rooms, beds, residents, documents, rent, payments, deposits, leaving notices, WhatsApp, complaints and audit history
+- Tenant RLS helpers and private Storage policies
+- Organization provisioning, resident onboarding and manual rent payment RPCs
+- Edge Function entry points for organization creation, resident onboarding and manual payment
+
+## Important
+
+The frontend currently shows setup states rather than fabricated occupancy or financial values. Authentication screens, operational CRUD screens, receipts, WhatsApp delivery and the resident portal are subsequent development milestones. Do not treat this foundation commit as a production launch.
