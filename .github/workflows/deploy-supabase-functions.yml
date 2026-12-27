@@ -46,7 +46,8 @@ jobs:
             echo "::error::Missing SUPABASE_DB_PASSWORD repository secret. Add the database password from Supabase Project Settings > Database."
             exit 1
           fi
-          supabase db push --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
+          supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+          supabase db push --linked --password "$SUPABASE_DB_PASSWORD" --yes
 
       - name: Deploy admin provisioning function
         env:
