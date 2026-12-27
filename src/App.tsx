@@ -3,6 +3,7 @@ import { AuthProvider } from "./auth/AuthProvider";
 import { RequireAuth } from "./components/auth/RequireAuth";
 import { AppShell } from "./components/layout/AppShell";
 import { DashboardPage } from "./modules/dashboard/DashboardPage";
+import { PropertiesPage } from "./modules/properties/PropertiesPage";
 import { PlaceholderPage } from "./components/common/PlaceholderPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PublicHomePage } from "./pages/PublicHomePage";
