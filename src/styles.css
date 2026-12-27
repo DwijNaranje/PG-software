@@ -179,3 +179,37 @@
 .admin-staff-remove{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #f0d8d8;background:#fffafa;color:#a34b4b;border-radius:7px;padding:6px 8px;font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}
 .admin-staff-remove:hover:not(:disabled){background:#fff0f0;border-color:#e8bcbc}
 .admin-staff-remove:disabled{opacity:.55;cursor:wait}
+
+/* Functional property management */
+.property-summary{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e8edf2;border-radius:11px;padding:14px 16px;margin-bottom:17px}
+.property-summary-icon,.property-card-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#edf3fa;color:#3e6b99;flex-shrink:0}
+.property-summary>div:nth-child(2){display:flex;flex-direction:column;gap:4px;flex:1}
+.property-summary strong{font-size:12px;color:#35475d}.property-summary span{font-size:10px;color:#8c98a7}
+.secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #e1e7ee;background:#fff;color:#607187;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:650;white-space:nowrap}
+.secondary-button:hover{background:#f6f8fa;color:#2f5479}.secondary-button:disabled{opacity:.55;cursor:wait}
+.module-alert,.module-success{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:8px;font-size:11px;line-height:1.6;margin:0 0 14px}
+.module-alert{border:1px solid #f0d6d3;background:#fff6f5;color:#a34b43}.module-success{border:1px solid #d9ecdf;background:#f3faf5;color:#36774b}
+.module-form-card{background:#fff;border:1px solid #e6ebf1;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 3px 12px #1b2c4207}
+.module-form-heading{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.module-form-heading h2{margin:0;font-size:15px;color:#2c3e54}.module-form-heading p{margin:5px 0 0;font-size:10px;color:#8d99a8}
+.module-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.module-form-grid label{display:flex;flex-direction:column;gap:7px;font-size:10px;font-weight:700;color:#53647a}
+.module-form-grid input{height:40px;border:1px solid #e0e6ed;border-radius:8px;padding:0 11px;font-size:11px;color:#33465d;outline:none;background:#fff}
+.module-form-grid input:focus{border-color:#6d91b4;box-shadow:0 0 0 3px #315f8c12}
+.module-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+.module-empty,.module-loading{background:#fff;border:1px solid #e8edf2;border-radius:12px;padding:48px 22px;text-align:center}
+.module-empty-icon{height:54px;width:54px;border-radius:15px;background:#eef3f8;color:#58799c;display:grid;place-items:center;margin:0 auto 13px}
+.module-empty h2{margin:0 0 7px;font-size:15px;color:#34475e}.module-empty p{max-width:390px;margin:0 auto 17px;color:#8c98a7;font-size:11px;line-height:1.7}
+.module-loading{color:#8190a2;font-size:11px}
+.property-list{display:flex;flex-direction:column;gap:11px}
+.property-card{display:flex;align-items:center;gap:13px;padding:16px;background:#fff;border:1px solid #e8edf2;border-radius:11px}
+.property-card-main{flex:1;min-width:0}
+.property-card-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.property-card-title h2{margin:0;font-size:13px;color:#2c3e54}
+.property-status{font-size:9px;text-transform:capitalize;font-weight:700;padding:4px 7px;border-radius:20px;background:#f1f3f6;color:#7e8a99}
+.property-status.active{background:#edf7f0;color:#42845a}
+.property-card-main p{margin:6px 0;color:#7e8b9b;font-size:10px;overflow-wrap:anywhere}
+.property-card-meta{display:inline-flex;align-items:center;gap:4px;color:#9aa4b1;font-size:9px}
+.property-card-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.module-footnote{font-size:9px;color:#9aa4b1;margin-top:14px}
+@media(max-width:650px){.module-form-grid{grid-template-columns:1fr}.property-card{align-items:flex-start;flex-wrap:wrap}.property-card-actions{width:100%;justify-content:flex-start;padding-left:51px}.property-summary{flex-wrap:wrap}.property-summary .secondary-button{margin-left:auto}.module-form-card{padding:15px}}
