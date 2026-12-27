@@ -141,7 +141,6 @@ Deno.serve(async (req) => {
   const { error: profileError } = await adminClient.from("profiles")
     .upsert({ id: userId, full_name: fullName || null }, { onConflict: "id" });
   if (profileError) {
-    if (createdOrganizationId) await adminClient.from("organizations").delete().eq("id", createdOrganizationId);
     return response({ error: "Could not prepare the user profile: " + profileError.message }, 400);
   }
 
