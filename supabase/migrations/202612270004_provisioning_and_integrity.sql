@@ -1,4 +1,7 @@
 -- Organization bootstrap, auth profile synchronization and cross-entity integrity.
+-- The maintenance task composite FK requires an explicit matching unique key.
+alter table public.complaints
+  add constraint if not exists complaints_org_id_id_unique unique (organization_id,id);
 -- Fix composite nullable foreign keys: preserve tenant key and prevent silent orphaning.
 alter table public.whatsapp_messages
   drop constraint if exists whatsapp_messages_organization_id_resident_id_fkey;
@@ -119,3 +122,6 @@ grant execute on function public.create_organization(text,text) to authenticated
 -- Webhook event payloads are server-only and are not exposed to browser roles.
 alter table public.whatsapp_webhook_events enable row level security;
 revoke all on public.whatsapp_webhook_events from anon,authenticated;
+
+-- Refresh PostgREST after applying the schema changes used by the Admin Console.
+notify pgrst, 'reload schema';
