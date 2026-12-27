@@ -30,7 +30,7 @@ export function AppShell() {
       {mobileOpen && <button className="mobile-scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} />}
       <aside className={"sidebar " + (mobileOpen ? "sidebar-open" : "")}>
         <div className="brand-lockup">
-          <div className="brand-mark">G</div>
+          <div className="brand-mark">I</div>
           <div><div className="brand-name">INTRAHELP</div><div className="brand-caption">PROPERTY MANAGEMENT</div></div>
         </div>
         <div className="workspace-switch" aria-label="Current workspace">
