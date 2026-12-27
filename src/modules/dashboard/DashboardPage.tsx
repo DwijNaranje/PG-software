@@ -1,6 +1,6 @@
 import {
-  BedDouble, Building2, CalendarClock, CircleAlert, Plus,
-  ReceiptIndianRupee, Users, Wallet, ArrowUpRight, ArrowDownRight
+  BedDouble, CalendarClock, CircleAlert, ReceiptIndianRupee,
+  Users, Wallet, ArrowUpRight, ArrowDownRight
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -18,7 +18,7 @@ export function DashboardPage() {
         <div>
           <div className="eyebrow">GOKUL PG / OWNER WORKSPACE</div>
           <h1>Welcome to Gokul PG</h1>
-          <p>Your properties, residents and rent management in one place.</p>
+          <p>Your property, residents and rent management in one place.</p>
         </div>
         <Link className="primary-button" to="/residents"><Users size={17} /> Residents</Link>
       </div>
@@ -26,8 +26,8 @@ export function DashboardPage() {
       <div className="setup-banner">
         <div className="setup-symbol"><CircleAlert size={19} /></div>
         <div className="setup-text">
-          <strong>Your workspace is empty</strong>
-          <span>Your Gokul PG property is configured. Continue by setting up rooms, beds and resident records.</span>
+          <strong>Gokul PG workspace</strong>
+          <span>Your single property is configured. Continue by setting up rooms, beds and resident records.</span>
         </div>
         <Link to="/properties" className="setup-link">View property <ArrowUpRight size={15} /></Link>
       </div>
@@ -43,19 +43,18 @@ export function DashboardPage() {
 
       <div className="dashboard-grid">
         <section className="panel occupancy-panel">
-          <div className="panel-heading"><div><h2>Occupancy overview</h2><p>Bed utilization across your properties</p></div></div>
+          <div className="panel-heading"><div><h2>Occupancy overview</h2><p>Bed utilization at Gokul PG</p></div></div>
           <div className="empty-visual">
             <div className="empty-ring"><BedDouble size={27} /></div>
-            <strong>No property records</strong>
-            <span>Add a property, floors, rooms and beds to view occupancy.</span>
-            <Link to="/properties" className="text-link">Add your first property <ArrowUpRight size={14} /></Link>
+            <strong>Room and bed setup pending</strong>
+            <span>Add floors, rooms and beds under your Gokul PG property to view occupancy.</span>
+            <Link to="/rooms" className="text-link">Set up rooms and beds <ArrowUpRight size={14} /></Link>
           </div>
         </section>
 
         <section className="panel actions-panel">
           <div className="panel-heading"><div><h2>Quick actions</h2><p>Start managing your PG</p></div></div>
           <div className="quick-action-list">
-            <Link to="/properties" className="quick-action"><div className="action-icon action-blue"><Building2 size={18} /></div><div><strong>Add property</strong><span>Create a property record</span></div><ArrowUpRight size={16} /></Link>
             <Link to="/rooms" className="quick-action"><div className="action-icon action-violet"><BedDouble size={18} /></div><div><strong>Set up rooms and beds</strong><span>Configure your room inventory</span></div><ArrowUpRight size={16} /></Link>
             <Link to="/residents" className="quick-action"><div className="action-icon action-green"><Users size={18} /></div><div><strong>Register resident</strong><span>Add a resident profile</span></div><ArrowUpRight size={16} /></Link>
             <Link to="/rent" className="quick-action"><div className="action-icon action-amber"><ReceiptIndianRupee size={18} /></div><div><strong>Record rent payment</strong><span>Record a manual collection</span></div><ArrowUpRight size={16} /></Link>
