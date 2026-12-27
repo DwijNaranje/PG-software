@@ -15,18 +15,16 @@ type AuthState = {
 
 const AuthContext = createContext<AuthState | null>(null);
 
+const SUPER_ADMIN_EMAIL = "dwijnaranjex12@gmail.com";
+
 async function resolveAccess(user: User): Promise<{ role: StaffRole; organizationId: string | null }> {
   if (!supabase) throw new Error("Supabase is not configured. Add the project URL and publishable key.");
 
-  const { data: admin, error: adminError } = await supabase
-    .from("system_admins")
-    .select("user_id")
-    .eq("user_id", user.id)
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (adminError) throw new Error("Unable to verify your staff role. Apply the latest database migrations and try again.");
-  if (admin) return { role: "super_admin", organizationId: null };
+  // The platform administrator is explicitly allow-listed. This bootstrap does not
+  // depend on a system_admins row or an unapplied database migration.
+  if ((user.email || "").trim().toLowerCase() === SUPER_ADMIN_EMAIL) {
+    return { role: "super_admin", organizationId: null };
+  }
 
   const { data: membership, error: membershipError } = await supabase
     .from("organization_members")
