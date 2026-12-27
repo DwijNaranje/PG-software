@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, useCallback, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 
@@ -51,13 +51,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [accessError, setAccessError] = useState<string | null>(null);
 
-  const refreshOrganizationName = async () => {
+  const refreshOrganizationName = useCallback(async () => {
     if (!supabase || !organizationId) { setOrganizationName(null); return; }
     const { data, error } = await supabase.rpc("get_gokul_pg_property", { p_organization_id: organizationId });
     if (error) throw error;
     const row = Array.isArray(data) ? data[0] : data;
     setOrganizationName(row?.name ? String(row.name).trim() : null);
-  };
+  }, [organizationId]);
 
   useEffect(() => {
     if (!supabase) {
@@ -125,7 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setOrganizationName(null);
       setAccessError(null);
     }
-  }), [session, role, organizationId, organizationName, loading, accessError]);
+  }), [session, role, organizationId, organizationName, loading, accessError, refreshOrganizationName]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
