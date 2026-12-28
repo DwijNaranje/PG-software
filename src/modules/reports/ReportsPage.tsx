@@ -80,8 +80,7 @@ export function ReportsPage(){
    ...monthInvoices.map(x=>["Rent invoice",x.billing_month,x.id,Number(x.total_amount),x.status]),
    ...monthPayments.map(x=>["Rent payment",x.payment_date,x.receipt_number,Number(x.amount),x.payment_method]),
    ...monthExpenses.map(x=>["Expense",x.expense_date,x.category+" "+(x.description||""),Number(x.amount),x.payment_method||""])];
-  const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("
-");
+  const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
   const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="property-report-"+month+".csv";a.click();URL.revokeObjectURL(url);
  };
  return <section className="module-page reports-page">
