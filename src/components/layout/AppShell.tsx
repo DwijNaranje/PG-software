@@ -21,7 +21,7 @@ const navigation = [
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, role, signOut, organizationName } = useAuth();
+  const { user, role, signOut, organizationName } = useAuth();\n  const visibleNavigation = role === "owner" ? navigation : navigation.filter(item => item.to !== "/dashboard" && item.to !== "/reports");
   const propertyName = organizationName?.trim() || "Your property";
   const roleLabel = role === "super_admin" ? "Super Admin" : role === "owner" ? "Owner" : "Manager";
 
@@ -40,7 +40,7 @@ export function AppShell() {
         </div>
         <div className="nav-label">WORKSPACE</div>
         <nav className="side-nav">
-          {navigation.map(({ label, to, icon: Icon }) => (
+          {visibleNavigation.map(({ label, to, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === "/dashboard"} onClick={() => setMobileOpen(false)}
               className={({ isActive }) => "nav-item " + (isActive ? "nav-item-active" : "")}>
               <Icon size={18} strokeWidth={1.9} /><span>{label}</span>
