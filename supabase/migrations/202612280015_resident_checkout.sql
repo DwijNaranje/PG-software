@@ -57,6 +57,9 @@ begin
   where organization_id=p_organization_id and allocation_id=p_allocation_id
   for update;
   if found then
+    -- The resident registration flow stores the move-in deposit in agreed_amount.
+    -- Older registrations did not create a separate 'received' transaction, so use
+    -- the agreed amount as the collected amount when no receipt transaction exists.
     select
       coalesce(sum(amount) filter(where transaction_type='received'),0),
       coalesce(sum(amount) filter(where transaction_type='refund'),0),
@@ -64,6 +67,11 @@ begin
     into v_deposit_received,v_deposit_refunded,v_deposit_deducted
     from public.deposit_transactions
     where organization_id=p_organization_id and deposit_id=v_deposit.id;
+    if v_deposit_received=0 and v_deposit.agreed_amount>0 then
+      v_deposit_received := v_deposit.agreed_amount;
+      insert into public.deposit_transactions(organization_id,deposit_id,transaction_type,amount,description,approved_by)
+      values(p_organization_id,v_deposit.id,'received',v_deposit.agreed_amount,'Security deposit received at resident move-in (legacy registration)',(select auth.uid()));
+    end if;
   end if;
   if p_deductions > greatest(v_deposit_received-v_deposit_refunded-v_deposit_deducted,0) then
     raise exception 'Deductions exceed the available refundable security deposit';
