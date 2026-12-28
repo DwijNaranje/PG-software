@@ -7,7 +7,7 @@
 - Git
 
 ## Frontend
-1. Copy .env.example to .env.
+1. Copy .env.example to .env. 
 2. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.
 3. Run npm install.
 4. Run npm run dev.
