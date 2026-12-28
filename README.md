@@ -137,3 +137,4 @@ supabase functions deploy admin-provision-staff
 The function uses Supabase's server-provided `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` environment variables. Never expose the service-role key in Vite variables, GitHub client code, or the browser.
 
 Before using the portal, apply the database migrations and ensure the Super Admin account has an active row in `public.system_admins`. Then sign in at `/admin`; successful Super Admin sign-in opens `/admin/console`.
+
