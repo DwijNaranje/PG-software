@@ -1,6 +1,6 @@
 # Intrahelp
 
-Multi-tenant, white-label PG and hostel management SaaS. 
+Multi-tenant, white-label PG and hostel management SaaS.
 
 ## Locked product decisions
 
