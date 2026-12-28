@@ -22,7 +22,7 @@ export function ResidentsPage() {
   const [success,setSuccess]=useState("");
   const [search,setSearch]=useState("");
   const [showForm,setShowForm]=useState(false);
-  const [form,setForm]=useState({full_name:"",phone:"",whatsapp_number:"",email:"",joining_date:new Date().toISOString().slice(0,10),bed_id:"",monthly_rent:"",security_deposit:"",billing_day:"5"});
+  const [form,setForm]=useState({full_name:"",phone:"",whatsapp_number:"",email:"",emergency_contact_phone:"",govt_id_type:"",govt_id_number:"",joining_date:new Date().toISOString().slice(0,10),bed_id:"",monthly_rent:"",security_deposit:"",billing_day:"5"});\n  const [govtIdPhoto,setGovtIdPhoto]=useState<File|null>(null);
 
   const load=useCallback(async()=>{
     if(!supabase||!organizationId){setError("Your account is not linked to the property.");setLoading(false);return;}
@@ -67,7 +67,7 @@ export function ResidentsPage() {
     if(!form.bed_id){setError("Select an available bed.");return;}
     if(!Number.isFinite(rent)||rent<0||!Number.isFinite(deposit)||deposit<0||!Number.isInteger(billing)||billing<1||billing>28){setError("Enter valid rent, one-time security deposit and billing day.");return;}
     setSaving(true);setError("");setSuccess("");
-    const {error:rpcError}=await supabase.rpc("create_resident_with_allocation",{p_organization_id:organizationId,p_property_id:propertyId,p_room_id:beds.find(b=>b.id===form.bed_id)?.room_id,p_bed_id:form.bed_id,p_full_name:form.full_name.trim(),p_phone:form.phone.trim(),p_whatsapp_number:form.whatsapp_number.trim(),p_email:form.email.trim(),p_joining_date:form.joining_date,p_monthly_rent:rent,p_security_deposit:deposit,p_billing_day:billing});
+    const {data:created,error:rpcError}=await supabase.rpc("create_resident_with_allocation",{p_organization_id:organizationId,p_property_id:propertyId,p_room_id:beds.find(b=>b.id===form.bed_id)?.room_id,p_bed_id:form.bed_id,p_full_name:form.full_name.trim(),p_phone:form.phone.trim(),p_whatsapp_number:form.whatsapp_number.trim(),p_email:form.email.trim(),p_joining_date:form.joining_date,p_monthly_rent:rent,p_security_deposit:deposit,p_billing_day:billing});
     if(rpcError)setError(rpcError.message);
     else{setSuccess("Resident registered and bed allocated. The security deposit is recorded as a one-time agreed amount, not recurring monthly rent.");setShowForm(false);setForm({full_name:"",phone:"",whatsapp_number:"",email:"",joining_date:new Date().toISOString().slice(0,10),bed_id:"",monthly_rent:"",security_deposit:"",billing_day:"5"});await load();}
     setSaving(false);
@@ -84,6 +84,10 @@ export function ResidentsPage() {
         <label>Mobile number *<input required type="tel" maxLength={20} value={form.phone} onChange={e=>setForm(v=>({...v,phone:e.target.value}))}/></label>
         <label>WhatsApp number<input type="tel" maxLength={20} value={form.whatsapp_number} onChange={e=>setForm(v=>({...v,whatsapp_number:e.target.value}))}/></label>
         <label>Email address<input type="email" maxLength={254} value={form.email} onChange={e=>setForm(v=>({...v,email:e.target.value}))}/></label>
+        <label>Emergency contact number<input type="tel" maxLength={20} value={form.emergency_contact_phone} onChange={e=>setForm(v=>({...v,emergency_contact_phone:e.target.value}))}/></label>
+        <label>Government ID type <small>Optional</small><select value={form.govt_id_type} onChange={e=>setForm(v=>({...v,govt_id_type:e.target.value}))}><option value="">Select ID type</option><option value="Aadhaar">Aadhaar</option><option value="Driving Licence">Driving Licence</option><option value="Voter ID">Voter ID</option><option value="Passport">Passport</option><option value="Other">Other</option></select></label>
+        <label>Government ID number <small>Optional</small><input maxLength={80} value={form.govt_id_number} onChange={e=>setForm(v=>({...v,govt_id_number:e.target.value}))}/></label>
+        <label>Government ID photograph <small>Optional · JPG, PNG or WEBP · max 5 MB</small><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0]||null;if(file&&(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))){setError("Choose a JPG, PNG or WEBP image up to 5 MB.");e.target.value="";setGovtIdPhoto(null);return;}setError("");setGovtIdPhoto(file);}}/></label>
         <label>Joining date *<input required type="date" value={form.joining_date} onChange={e=>setForm(v=>({...v,joining_date:e.target.value}))}/></label>
         <label>Available bed *<select required value={form.bed_id} onChange={e=>chooseBed(e.target.value)}><option value="">Select a bed</option>{beds.map(b=><option key={b.id} value={b.id}>Room {b.room_number} · Bed {b.bed_number} · {b.floor_name}</option>)}</select></label>
         <label>Monthly rent (₹) *<input required type="number" min="0" step="0.01" value={form.monthly_rent} onChange={e=>setForm(v=>({...v,monthly_rent:e.target.value}))}/></label>
