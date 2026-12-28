@@ -30,14 +30,14 @@ export default function App() {
           <Route element={<AppShell />}>
             <Route element={<RequireOwner />}>
               <Route path="/dashboard" element={<DashboardPage />} />
-              </Route>
+              <Route path="/reports" element={<ReportsPage />} />
+            </Route>
             <Route path="/properties" element={<PropertiesPage />} />
             <Route path="/rooms" element={<RoomsPage />} />
             <Route path="/residents" element={<ResidentsPage />} />
             <Route path="/rent" element={<RentPaymentsPage />} />
             <Route path="/notices" element={<LeavingNoticesPage />} />
             <Route path="/whatsapp" element={<PlaceholderPage title="WhatsApp center" description="Configure Cloud API messaging, templates and delivery tracking." />} />
-            <Route path="/reports" element={<ReportsPage />} />
             <Route path="/settings" element={<PlaceholderPage title="Settings" description="Organization profile, branding, team access and rent rules." />} />
           </Route>
         </Route>
