@@ -6,6 +6,7 @@ import { DashboardPage } from "./modules/dashboard/DashboardPage";
 import { PropertiesPage } from "./modules/properties/PropertiesPage";
 import { RoomsPage } from "./modules/rooms/RoomsPage";
 import { ResidentsPage } from "./modules/residents/ResidentsPage";
+import { RentPaymentsPage } from "./modules/rent/RentPaymentsPage";
 import { PlaceholderPage } from "./components/common/PlaceholderPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PublicHomePage } from "./pages/PublicHomePage";
@@ -28,7 +29,7 @@ export default function App() {
             <Route path="/properties" element={<PropertiesPage />} />
             <Route path="/rooms" element={<RoomsPage />} />
             <Route path="/residents" element={<ResidentsPage />} />
-            <Route path="/rent" element={<PlaceholderPage title="Rent & payments" description="Monthly invoices, manual collections and payment history." />} />
+            <Route path="/rent" element={<RentPaymentsPage />} />
             <Route path="/notices" element={<PlaceholderPage title="Leaving notices" description="Track notice dates, expected vacancies and resident checkouts." />} />
             <Route path="/whatsapp" element={<PlaceholderPage title="WhatsApp center" description="Configure Cloud API messaging, templates and delivery tracking." />} />
             <Route path="/reports" element={<PlaceholderPage title="Reports" description="Occupancy, rent collection, deposits and operating expenses." />} />
