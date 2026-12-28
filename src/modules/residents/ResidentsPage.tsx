@@ -93,7 +93,20 @@ export function ResidentsPage() {
     setSaving(true);setError("");setSuccess("");
     const {data:created,error:rpcError}=await supabase.rpc("create_resident_with_allocation",{p_organization_id:organizationId,p_property_id:propertyId,p_room_id:beds.find(b=>b.id===form.bed_id)?.room_id,p_bed_id:form.bed_id,p_full_name:form.full_name.trim(),p_phone:form.phone.trim(),p_whatsapp_number:form.whatsapp_number.trim(),p_email:form.email.trim(),p_joining_date:form.joining_date,p_monthly_rent:rent,p_security_deposit:deposit,p_billing_day:billing});
     if(rpcError)setError(rpcError.message);
-    else{setSuccess("Resident registered and bed allocated. The security deposit is recorded as a one-time agreed amount, not recurring monthly rent.");setShowForm(false);setForm({full_name:"",phone:"",whatsapp_number:"",email:"",joining_date:new Date().toISOString().slice(0,10),bed_id:"",monthly_rent:"",security_deposit:"",billing_day:"5"});await load();}
+    else{
+      const residentId=(created as {resident_id?:string}|null)?.resident_id;
+      let photoPath="";
+      if(govtIdPhoto&&residentId){
+        const ext=govtIdPhoto.type==="image/png"?"png":govtIdPhoto.type==="image/webp"?"webp":"jpg";
+        photoPath=`${organizationId}/${residentId}/government-id.${ext}`;
+        const {error:uploadError}=await supabase.storage.from("resident-identity").upload(photoPath,govtIdPhoto,{upsert:true,contentType:govtIdPhoto.type});
+        if(uploadError){setError(`Resident registered, but ID photograph upload failed: ${uploadError.message}`);setSaving(false);await load();return;}
+      }
+      const {error:detailsError}=await supabase.rpc("update_resident_optional_details",{p_organization_id:organizationId,p_resident_id:residentId,p_emergency_contact_phone:form.emergency_contact_phone.trim(),p_govt_id_type:form.govt_id_type,p_govt_id_number:form.govt_id_number.trim(),p_govt_id_photo_path:photoPath});
+      if(detailsError)setError(`Resident registered, but optional details could not be saved: ${detailsError.message}`);
+      else setSuccess("Resident registered and bed allocated. Optional ID and emergency details saved; security deposit remains one-time.");
+      setShowForm(false);setGovtIdPhoto(null);setForm({full_name:"",phone:"",whatsapp_number:"",email:"",emergency_contact_phone:"",govt_id_type:"",govt_id_number:"",joining_date:new Date().toISOString().slice(0,10),bed_id:"",monthly_rent:"",security_deposit:"",billing_day:"5"});await load();
+    }
     setSaving(false);
   };
 
