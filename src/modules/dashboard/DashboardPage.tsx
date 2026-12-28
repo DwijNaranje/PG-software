@@ -12,7 +12,7 @@ type Bed = { id: string; operational_status: string };
 type Allocation = { id: string; resident_id: string; bed_id: string; status: string };
 type Resident = { id: string; full_name: string; status: string };
 type Payment = { id: string; amount: number; payment_date: string; status: string };
-type Notice = { id: string; resident_id: string; notice_date: string; planned_leaving_date: string; status: string };
+type Notice = { id: string; resident_id: string; informed_date: string; expected_leaving_date: string; notice_status: string };
 
 const monthStart = () => {
   const now = new Date();
@@ -69,9 +69,9 @@ export function DashboardPage() {
       supabase.from("payments").select("id,amount,payment_date,status")
         .eq("organization_id", organizationId).eq("status", "confirmed")
         .gte("payment_date", monthStart()).order("payment_date", { ascending: false }),
-      supabase.from("leaving_notices").select("id,resident_id,notice_date,planned_leaving_date,status")
-        .eq("organization_id", organizationId).in("status", ["submitted", "approved"])
-        .order("planned_leaving_date", { ascending: true }).limit(5)
+      supabase.from("leaving_notices").select("id,resident_id,informed_date,expected_leaving_date,notice_status")
+        .eq("organization_id", organizationId).in("notice_status", ["submitted", "approved"])
+        .order("expected_leaving_date", { ascending: true }).limit(5)
     ]);
     const failed = [bedResult, allocationResult, residentResult, paymentResult, noticeResult].find(result => result.error);
     if (failed?.error) {
@@ -177,7 +177,7 @@ export function DashboardPage() {
               const resident = residents.find(item => item.id === notice.resident_id);
               return <Link className="quick-action" to="/leaving" key={notice.id}>
                 <div className="action-icon action-amber"><CalendarClock size={18} /></div>
-                <div><strong>{resident?.full_name || "Resident notice"}</strong><span>Planned leaving: {new Date(notice.planned_leaving_date + "T00:00:00").toLocaleDateString("en-IN")}</span></div>
+                <div><strong>{resident?.full_name || "Resident notice"}</strong><span>Planned leaving: {new Date(notice.expected_leaving_date + "T00:00:00").toLocaleDateString("en-IN")}</span></div>
                 <ArrowUpRight size={16} />
               </Link>;
             })}
