@@ -15,6 +15,7 @@ export function ResidentsPage() {
   const [residents,setResidents]=useState<Resident[]>([]);
   const [allocations,setAllocations]=useState<Allocation[]>([]);
   const [beds,setBeds]=useState<BedOption[]>([]);
+  const [bedLabels,setBedLabels]=useState<Map<string,{room_number:string;bed_number:string}>>(new Map());
   const [inventoryInfo,setInventoryInfo]=useState("");
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
@@ -46,6 +47,7 @@ export function ResidentsPage() {
     if(loadError){setError(loadError.message);setLoading(false);return;}
     setResidents((r.data||[]) as Resident[]);setAllocations((a.data||[]) as Allocation[]);
     const roomMap=new Map((roomResult.data||[]).map(room=>[room.id,room]));
+    setBedLabels(new Map((b.data||[]).flatMap(bed=>{const room=roomMap.get(bed.room_id);return room?[[bed.id,{room_number:String(room.room_number),bed_number:String(bed.bed_number)}] as const]:[]})));
     const floorMap=new Map((floorResult.data||[]).map(floor=>[floor.id,floor.name]));
     const activeBedIds=new Set(((a.data||[]) as Allocation[]).filter(al=>String(al.status).toLowerCase()==="active").map(al=>al.bed_id));
     const options:BedOption[]=(b.data||[]).flatMap(bed=>{
@@ -60,7 +62,7 @@ export function ResidentsPage() {
   },[organizationId]);
   useEffect(()=>{void load();},[load]);
 
-  const activeByResident=useMemo(()=>new Map(allocations.map(a=>[a.resident_id,a])),[allocations]);
+  const activeByResident=useMemo(()=>new Map(allocations.filter(a=>String(a.status).toLowerCase()==="active").map(a=>[a.resident_id,a])),[allocations]);
   const filtered=useMemo(()=>residents.filter(r=>(r.full_name+" "+r.phone+" "+(r.email||"")).toLowerCase().includes(search.toLowerCase())),[residents,search]);
   const chooseBed=(id:string)=>{const bed=beds.find(b=>b.id===id);setForm(v=>({...v,bed_id:id,monthly_rent:bed?String(bed.default_monthly_rent):v.monthly_rent,security_deposit:bed?String(bed.default_deposit):v.security_deposit}));};
 
@@ -151,7 +153,7 @@ export function ResidentsPage() {
     <div className="residents-list-panel">
       <div className="residents-list-toolbar"><div><h2>Resident directory</h2><p>{filtered.length} of {residents.length} residents</p></div><div className="residents-search"><Search size={16}/><input aria-label="Search residents" placeholder="Search name, phone or email" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-button" onClick={()=>void load()} disabled={loading}><RefreshCw size={14}/>Refresh</button></div>
       {loading?<div className="rooms-loading">Loading residents…</div>:filtered.length===0?<div className="rooms-empty"><Users size={24}/><strong>{residents.length?"No residents match your search":"No residents registered yet"}</strong><span>Use Register resident to add your first resident and assign an available bed.</span></div>:
-      <div className="residents-table-wrap"><table className="residents-table"><thead><tr><th>Resident</th><th>Contact</th><th>Bed allocation</th><th>Joining date</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filtered.map(r=>{const a=activeByResident.get(r.id);const b=beds.find(x=>x.id===a?.bed_id);return <tr key={r.id}><td><strong>{r.full_name}</strong><small>{r.email||"No email provided"}</small></td><td>{r.phone}{r.whatsapp_number&&<small>WhatsApp: {r.whatsapp_number}</small>}</td><td>{a?<><strong>Room {b?.room_number||"—"} · Bed {b?.bed_number||"—"}</strong><small>₹{Number(a.monthly_rent).toLocaleString("en-IN")}/month</small></>:"No active allocation"}</td><td>{new Date(r.joining_date+"T00:00:00").toLocaleDateString("en-IN")}</td><td><span className={"status-chip "+(r.status==="active"?"status-active":"status-planned")}>{r.status.replace("_"," ")}</span></td><td><div className="resident-row-actions"><button type="button" className="secondary-button" onClick={()=>startEdit(r)} disabled={saving}><Pencil size={13}/>Edit</button>{r.status!=="archived"&&<button type="button" className="secondary-button" onClick={()=>void archiveResident(r)} disabled={saving}><Trash2 size={13}/>Archive</button>}</div></td></tr>})}</tbody></table></div>}
+      <div className="residents-table-wrap"><table className="residents-table"><thead><tr><th>Resident</th><th>Contact</th><th>Bed allocation</th><th>Joining date</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filtered.map(r=>{const a=activeByResident.get(r.id);const b=a?bedLabels.get(a.bed_id):undefined;return <tr key={r.id}><td><strong>{r.full_name}</strong><small>{r.email||"No email provided"}</small></td><td>{r.phone}{r.whatsapp_number&&<small>WhatsApp: {r.whatsapp_number}</small>}</td><td>{a?<><strong>Room {b?.room_number||"—"} · Bed {b?.bed_number||"—"}</strong><small>₹{Number(a.monthly_rent).toLocaleString("en-IN")}/month</small></>:"No active allocation"}</td><td>{new Date(r.joining_date+"T00:00:00").toLocaleDateString("en-IN")}</td><td><span className={"status-chip "+(r.status==="active"?"status-active":"status-planned")}>{r.status.replace("_"," ")}</span></td><td><div className="resident-row-actions"><button type="button" className="secondary-button" onClick={()=>startEdit(r)} disabled={saving}><Pencil size={13}/>Edit</button>{r.status!=="archived"&&<button type="button" className="secondary-button" onClick={()=>void archiveResident(r)} disabled={saving}><Trash2 size={13}/>Archive</button>}</div></td></tr>})}</tbody></table></div>}
     </div>
   </section>;
 }
