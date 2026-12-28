@@ -21,7 +21,8 @@ const navigation = [
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, role, signOut, organizationName } = useAuth();\n  const visibleNavigation = role === "owner" ? navigation : navigation.filter(item => item.to !== "/dashboard" && item.to !== "/reports");
+  const { user, role, signOut, organizationName } = useAuth();
+  const visibleNavigation = role === "owner" ? navigation : navigation.filter(item => item.to !== "/dashboard" && item.to !== "/reports");
   const propertyName = organizationName?.trim() || "Your property";
   const roleLabel = role === "super_admin" ? "Super Admin" : role === "owner" ? "Owner" : "Manager";
 
