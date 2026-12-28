@@ -39,7 +39,7 @@ export function LeavingNoticesPage(){
  const residentMap=useMemo(()=>new Map(residents.map(x=>[x.id,x])),[residents]);
  const roomMap=useMemo(()=>new Map(rooms.map(x=>[x.id,x.room_number])),[rooms]);
  const bedMap=useMemo(()=>new Map(beds.map(x=>[x.id,x.bed_number])),[beds]);
- const active=useMemo(()=>allocations.filter(a=>a.status==="active").map(a=>({allocation:a,resident:residentMap.get(a.resident_id)}).resident?{allocation:a,resident:residentMap.get(a.resident_id)!}:null).filter((x):x is {allocation:Allocation;resident:Resident}=>!!x&&x.resident.status==="active"||!!x&&x.resident.status==="notice_period"),[allocations,residentMap]);
+ const active=useMemo(()=>allocations.filter(a=>a.status==="active").flatMap(a=>{const resident=residentMap.get(a.resident_id);return resident&&(resident.status==="active"||resident.status==="notice_period")?[{allocation:a,resident}]:[]}),[allocations,residentMap]);
  const noticeByAllocation=useMemo(()=>new Map(notices.filter(n=>n.notice_status!=="withdrawn"&&n.notice_status!=="completed").map(n=>[n.allocation_id,n])),[notices]);
  const submitNotice=async(e:FormEvent)=>{
   e.preventDefault();if(!supabase||!organizationId)return;
