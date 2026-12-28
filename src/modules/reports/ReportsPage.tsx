@@ -4,7 +4,6 @@ import {useAuth} from "../../auth/AuthProvider";
 import {supabase} from "../../lib/supabase";
 type Invoice={id:string;resident_id:string;billing_month:string;due_date:string;total_amount:number;status:string};
 type Payment={id:string;resident_id:string;amount:number;payment_date:string;status:string;payment_method:string;receipt_number:string};
-type PaymentAllocation={invoice_id:string;allocated_amount:number;payment_id:string};
 type Expense={id:string;category:string;description:string|null;amount:number;expense_date:string;payment_method:string|null};
 type Deposit={id:string;agreed_amount:number};
 type DepositTx={deposit_id:string;transaction_type:string;amount:number};
@@ -17,7 +16,7 @@ export function ReportsPage(){
  const {organizationId,organizationName}=useAuth();
  const [propertyId,setPropertyId]=useState("");
  const [month,setMonth]=useState(monthNow());
- const [invoices,setInvoices]=useState<Invoice[]>([]);const [payments,setPayments]=useState<Payment[]>([]);const [paymentAllocations,setPaymentAllocations]=useState<PaymentAllocation[]>([]);
+ const [invoices,setInvoices]=useState<Invoice[]>([]);const [payments,setPayments]=useState<Payment[]>([]);
  const [expenses,setExpenses]=useState<Expense[]>([]);const [deposits,setDeposits]=useState<Deposit[]>([]);
  const [depositTx,setDepositTx]=useState<DepositTx[]>([]);const [beds,setBeds]=useState<Bed[]>([]);
  const [allocations,setAllocations]=useState<Allocation[]>([]);const [residents,setResidents]=useState<Resident[]>([]);
@@ -29,10 +28,9 @@ export function ReportsPage(){
   const prop=await supabase.from("properties").select("id").eq("organization_id",organizationId).eq("status","active").limit(1).maybeSingle();
   if(prop.error||!prop.data){setError(prop.error?.message||"No active property found.");setLoading(false);return;}
   setPropertyId(prop.data.id);
-  const [i,p,pa,e,d,dt,b,a,r]=await Promise.all([
+  const [i,p,e,d,dt,b,a,r]=await Promise.all([
    supabase.from("rent_invoices").select("id,resident_id,billing_month,due_date,total_amount,status").eq("organization_id",organizationId),
    supabase.from("payments").select("id,resident_id,amount,payment_date,status,payment_method,receipt_number").eq("organization_id",organizationId),
-   supabase.from("payment_allocations").select("invoice_id,allocated_amount,payment_id").eq("organization_id",organizationId),
    supabase.from("expenses").select("id,category,description,amount,expense_date,payment_method").eq("organization_id",organizationId).eq("property_id",prop.data.id).order("expense_date",{ascending:false}),
    supabase.from("security_deposits").select("id,agreed_amount").eq("organization_id",organizationId),
    supabase.from("deposit_transactions").select("deposit_id,transaction_type,amount").eq("organization_id",organizationId),
@@ -40,9 +38,9 @@ export function ReportsPage(){
    supabase.from("resident_allocations").select("id,resident_id,bed_id,status,monthly_rent").eq("organization_id",organizationId).eq("property_id",prop.data.id),
    supabase.from("residents").select("id,full_name,status").eq("organization_id",organizationId).eq("property_id",prop.data.id)
   ]);
-  const err=i.error||p.error||pa.error||e.error||d.error||dt.error||b.error||a.error||r.error;
+  const err=i.error||p.error||e.error||d.error||dt.error||b.error||a.error||r.error;
   if(err){setError(err.message);setLoading(false);return;}
-  setInvoices((i.data||[]) as Invoice[]);setPayments((p.data||[]) as Payment[]);setPaymentAllocations((pa.data||[]) as PaymentAllocation[]);setExpenses((e.data||[]) as Expense[]);
+  setInvoices((i.data||[]) as Invoice[]);setPayments((p.data||[]) as Payment[]);setExpenses((e.data||[]) as Expense[]);
   setDeposits((d.data||[]) as Deposit[]);setDepositTx((dt.data||[]) as DepositTx[]);setBeds((b.data||[]) as Bed[]);
   setAllocations((a.data||[]) as Allocation[]);setResidents((r.data||[]) as Resident[]);setLoading(false);
  },[organizationId]);
