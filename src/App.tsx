@@ -13,7 +13,7 @@ import { PlaceholderPage } from "./components/common/PlaceholderPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PublicHomePage } from "./pages/PublicHomePage";
 import { AdminConsolePage } from "./pages/AdminConsolePage";
-import { RequireSuperAdmin } from "./components/auth/RequireSuperAdmin";
+import { RequireSuperAdmin } from "./components/auth/RequireSuperAdmin";\nimport { RequireOwner } from "./components/auth/RequireOwner";
 
 export default function App() {
   return (
@@ -27,7 +27,7 @@ export default function App() {
         </Route>
         <Route element={<RequireAuth />}>
           <Route element={<AppShell />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route element={<RequireOwner />}>\n              <Route path="/dashboard" element={<DashboardPage />} />\n              </Route>
             <Route path="/properties" element={<PropertiesPage />} />
             <Route path="/rooms" element={<RoomsPage />} />
             <Route path="/residents" element={<ResidentsPage />} />
