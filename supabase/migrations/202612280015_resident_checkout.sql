@@ -40,7 +40,7 @@ begin
     raise exception 'This allocation has already been checked out';
   end if;
 
-  select coalesce(sum(i.total_amount),0)-coalesce(sum_paid.amount,0)
+  select coalesce(sum(i.total_amount),0)-coalesce(sum(coalesce(sum_paid.amount,0)),0)
     into v_rent_due
   from public.rent_invoices i
   left join lateral (
