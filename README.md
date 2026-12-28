@@ -1,4 +1,4 @@
-# Gokul PG
+# Intrahelp
 
 Multi-tenant, white-label PG and hostel management SaaS.
 
