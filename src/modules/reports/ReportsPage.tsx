@@ -3,7 +3,8 @@ import {Download,Plus,RefreshCw,TrendingDown,TrendingUp,Wallet,Building2} from "
 import {useAuth} from "../../auth/AuthProvider";
 import {supabase} from "../../lib/supabase";
 type Invoice={id:string;resident_id:string;billing_month:string;due_date:string;total_amount:number;status:string};
-type Payment={id:string;resident_id:string;amount:number;payment_date:string;status:string;payment_method:string;receipt_number:string};\ntype PaymentAllocation={invoice_id:string;allocated_amount:number;payment_id:string};
+type Payment={id:string;resident_id:string;amount:number;payment_date:string;status:string;payment_method:string;receipt_number:string};
+type PaymentAllocation={invoice_id:string;allocated_amount:number;payment_id:string};
 type Expense={id:string;category:string;description:string|null;amount:number;expense_date:string;payment_method:string|null};
 type Deposit={id:string;agreed_amount:number};
 type DepositTx={deposit_id:string;transaction_type:string;amount:number};
@@ -30,7 +31,8 @@ export function ReportsPage(){
   setPropertyId(prop.data.id);
   const [i,p,pa,e,d,dt,b,a,r]=await Promise.all([
    supabase.from("rent_invoices").select("id,resident_id,billing_month,due_date,total_amount,status").eq("organization_id",organizationId),
-   supabase.from("payments").select("id,resident_id,amount,payment_date,status,payment_method,receipt_number").eq("organization_id",organizationId),\n   supabase.from("payment_allocations").select("invoice_id,allocated_amount,payment_id").eq("organization_id",organizationId),
+   supabase.from("payments").select("id,resident_id,amount,payment_date,status,payment_method,receipt_number").eq("organization_id",organizationId),
+   supabase.from("payment_allocations").select("invoice_id,allocated_amount,payment_id").eq("organization_id",organizationId),
    supabase.from("expenses").select("id,category,description,amount,expense_date,payment_method").eq("organization_id",organizationId).eq("property_id",prop.data.id).order("expense_date",{ascending:false}),
    supabase.from("security_deposits").select("id,agreed_amount").eq("organization_id",organizationId),
    supabase.from("deposit_transactions").select("deposit_id,transaction_type,amount").eq("organization_id",organizationId),
@@ -78,7 +80,8 @@ export function ReportsPage(){
    ...monthInvoices.map(x=>["Rent invoice",x.billing_month,x.id,Number(x.total_amount),x.status]),
    ...monthPayments.map(x=>["Rent payment",x.payment_date,x.receipt_number,Number(x.amount),x.payment_method]),
    ...monthExpenses.map(x=>["Expense",x.expense_date,x.category+" "+(x.description||""),Number(x.amount),x.payment_method||""])];
-  const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+  const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("
+");
   const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="property-report-"+month+".csv";a.click();URL.revokeObjectURL(url);
  };
  return <section className="module-page reports-page">
