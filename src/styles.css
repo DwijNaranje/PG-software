@@ -373,3 +373,7 @@
 .residents-form .rooms-inline-note{color:#8c6b32;font-size:11px;margin-top:10px}
 @media(max-width:760px){.residents-list-toolbar{flex-wrap:wrap}.residents-list-toolbar>div:first-child{width:100%}.residents-search{flex:1;min-width:160px}.residents-list-panel{padding:13px}}
 @media(max-width:520px){.residents-list-toolbar{gap:8px}.residents-search{min-width:100%;order:3}.residents-list-toolbar>.secondary-button{margin-left:auto}.residents-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+.resident-row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.resident-row-actions .secondary-button{white-space:nowrap;padding:8px 10px;font-size:12px}.resident-row-actions button:last-child{color:#a33}
+@media(max-width:640px){.resident-row-actions{min-width:150px}.residents-table-wrap{overflow-x:auto}}
