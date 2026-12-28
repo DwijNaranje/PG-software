@@ -4,7 +4,7 @@ Multi-tenant, white-label PG and hostel management SaaS.
 
 ## Locked product decisions
 
-- Initial PG brand: Gokul PG
+- Initial PG brand: Intrahelp
 - Multiple properties per owner organization
 - React + TypeScript + Vite frontend
 - Supabase PostgreSQL, Auth, RLS, Storage, Edge Functions and Cron
