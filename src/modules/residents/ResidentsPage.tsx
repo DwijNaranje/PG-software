@@ -103,8 +103,8 @@ export function ResidentsPage() {
         if(uploadError){setError(`Resident registered, but ID photograph upload failed: ${uploadError.message}`);setSaving(false);await load();return;}
       }
       const {error:detailsError}=await supabase.rpc("update_resident_optional_details",{p_organization_id:organizationId,p_resident_id:residentId,p_emergency_contact_phone:form.emergency_contact_phone.trim(),p_govt_id_type:form.govt_id_type,p_govt_id_number:form.govt_id_number.trim(),p_govt_id_photo_path:photoPath});
-      if(detailsError)setError(`Resident registered, but optional details could not be saved: ${detailsError.message}`);
-      else setSuccess("Resident registered and bed allocated. Optional ID and emergency details saved; security deposit remains one-time.");
+      if(detailsError)setError(`Resident registered, but ID and emergency contact details could not be saved: ${detailsError.message}`);
+      else setSuccess("Resident registered and bed allocated. Government ID and emergency contact details saved; security deposit remains one-time.");
       setShowForm(false);setGovtIdPhoto(null);setForm({full_name:"",phone:"",whatsapp_number:"",email:"",emergency_contact_phone:"",govt_id_type:"",govt_id_number:"",joining_date:new Date().toISOString().slice(0,10),bed_id:"",monthly_rent:"",security_deposit:"",billing_day:"5"});await load();
     }
     setSaving(false);
@@ -136,9 +136,9 @@ export function ResidentsPage() {
         <label>WhatsApp number<input type="tel" maxLength={20} value={form.whatsapp_number} onChange={e=>setForm(v=>({...v,whatsapp_number:e.target.value}))}/></label>
         <label>Email address<input type="email" maxLength={254} value={form.email} onChange={e=>setForm(v=>({...v,email:e.target.value}))}/></label>
         <label>Emergency contact number<input type="tel" maxLength={20} value={form.emergency_contact_phone} onChange={e=>setForm(v=>({...v,emergency_contact_phone:e.target.value}))}/></label>
-        <label>Government ID type <small>Optional</small><select value={form.govt_id_type} onChange={e=>setForm(v=>({...v,govt_id_type:e.target.value}))}><option value="">Select ID type</option><option value="Aadhaar">Aadhaar</option><option value="Driving Licence">Driving Licence</option><option value="Voter ID">Voter ID</option><option value="Passport">Passport</option><option value="Other">Other</option></select></label>
-        <label>Government ID number <small>Optional</small><input maxLength={80} value={form.govt_id_number} onChange={e=>setForm(v=>({...v,govt_id_number:e.target.value}))}/></label>
-        <label>Government ID photograph <small>Optional · JPG, PNG or WEBP · max 5 MB</small><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0]||null;if(file&&(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))){setError("Choose a JPG, PNG or WEBP image up to 5 MB.");e.target.value="";setGovtIdPhoto(null);return;}setError("");setGovtIdPhoto(file);}}/></label>
+        <label>Government ID type<select value={form.govt_id_type} onChange={e=>setForm(v=>({...v,govt_id_type:e.target.value}))}><option value="">Select ID type</option><option value="Aadhaar">Aadhaar</option><option value="Driving Licence">Driving Licence</option><option value="Voter ID">Voter ID</option><option value="Passport">Passport</option><option value="Other">Other</option></select></label>
+        <label>Government ID number<input maxLength={80} value={form.govt_id_number} onChange={e=>setForm(v=>({...v,govt_id_number:e.target.value}))}/></label>
+        <label>Government ID photograph <small>JPG, PNG or WEBP · max 5 MB</small><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0]||null;if(file&&(file.size>5*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))){setError("Choose a JPG, PNG or WEBP image up to 5 MB.");e.target.value="";setGovtIdPhoto(null);return;}setError("");setGovtIdPhoto(file);}}/></label>
         <label>Joining date *<input required type="date" value={form.joining_date} onChange={e=>setForm(v=>({...v,joining_date:e.target.value}))}/></label>
         <label>Available bed *<select required value={form.bed_id} onChange={e=>chooseBed(e.target.value)}><option value="">Select a bed</option>{beds.map(b=><option key={b.id} value={b.id}>Room {b.room_number} · Bed {b.bed_number} · {b.floor_name}</option>)}</select></label>
         <label>Monthly rent (₹) *<input required type="number" min="0" step="0.01" value={form.monthly_rent} onChange={e=>setForm(v=>({...v,monthly_rent:e.target.value}))}/></label>
