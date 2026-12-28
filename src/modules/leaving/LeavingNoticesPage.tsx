@@ -1,5 +1,5 @@
 import { useCallback,useEffect,useMemo,useState,type FormEvent } from "react";
-import { CalendarClock, CheckCircle2, ClipboardList, LogOut, Plus, RefreshCw } from "lucide-react";
+import { CheckCircle2, ClipboardList, LogOut, Plus, RefreshCw } from "lucide-react";
 import { useAuth } from "../../auth/AuthProvider";
 import { supabase } from "../../lib/supabase";
 
